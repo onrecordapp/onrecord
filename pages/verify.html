@@ -1,0 +1,18 @@
+<main class="wrap page">
+  <div class="page-head"><p class="num">Verify</p><h1>Recompute a record.</h1><p>Paste a record id or hash. Your browser rebuilds the hash from the public fields, then rebuilds the hour root and the chained digest. Nothing here trusts our server's answer.</p></div>
+  <div class="block">
+    <div class="field"><label for="v-in">RECORD ID OR HASH</label><input class="in" id="v-in" placeholder="r_… or 64 hex characters" autocomplete="off" spellcheck="false"></div>
+    <div class="row"><button class="btn" id="v-go">Verify</button><button class="btn ghost" id="v-latest">Use the latest record</button></div>
+    <div class="out" id="v-out" hidden>
+      <ul class="chk" id="v-checks"></ul>
+      <div class="out"><dl class="kv2" id="v-kv"></dl></div>
+      <div class="out"><p class="muted small">Canonical body hashed with sha256</p><pre class="raw" id="v-body"></pre></div>
+    </div>
+  </div>
+  <div class="block">
+    <h3>Do it yourself</h3><p class="sub">Same check from a terminal, with only curl, jq and sha256sum.</p>
+    <pre class="raw" id="v-cli">ID=r_xxxxxxxxxxxxxx
+curl -s https://onrecordapp.xyz/api/v1/verify/$ID | jq -j .canonical | sha256sum
+curl -s https://onrecordapp.xyz/api/v1/verify/$ID | jq -r .record.hash</pre>
+  </div>
+</main>

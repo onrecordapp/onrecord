@@ -1,0 +1,35 @@
+<main class="wrap page">
+  <div class="page-head"><p class="num">Wallets</p><h1>An agent wallet you control.</h1><p>A Safe with two owners, you and your agent, either can sign. You set caps that the gateway enforces on every transaction the agent prepares. Remove the agent as an owner and it is out.</p></div>
+  <div class="block">
+    <h3>1. Create the Safe</h3><p class="sub">Official Safe v1.4.1 factory. Your connected wallet becomes the owner and pays the gas.</p>
+    <div class="grid2">
+      <div class="field"><label for="w-chain">CHAIN</label><select class="in js-chain" id="w-chain"></select></div>
+      <div class="field"><label for="w-agent">AGENT ADDRESS</label><input class="in" id="w-agent" placeholder="0x… the key your agent signs with" autocomplete="off" spellcheck="false"></div>
+    </div>
+    <div class="row"><button class="btn ghost" id="w-connect">Connect wallet</button><button class="btn" id="w-plan">Plan the Safe</button><button class="btn" id="w-create" hidden>Create in my wallet</button><span class="muted small" id="w-acct"></span></div>
+    <div class="out" id="w-out"></div>
+  </div>
+  <div class="block">
+    <h3>2. Set the policy</h3><p class="sub">You sign a plain message. No gas, no approval. Caps count the native coin; with an allow list the agent can only call those contracts.</p>
+    <div class="grid2">
+      <div class="field"><label for="p-chain">CHAIN</label><select class="in js-chain" id="p-chain"></select></div>
+      <div class="field"><label for="p-safe">SAFE</label><input class="in" id="p-safe" placeholder="0x…" autocomplete="off" spellcheck="false"></div>
+      <div class="field"><label for="p-agent">AGENT</label><input class="in" id="p-agent" placeholder="0x…" autocomplete="off" spellcheck="false"></div>
+      <div class="field"><label for="p-days">EXPIRES IN DAYS</label><input class="in" id="p-days" value="30" inputmode="numeric"></div>
+      <div class="field"><label for="p-tx">PER TRANSACTION</label><input class="in" id="p-tx" value="0.25" inputmode="decimal"></div>
+      <div class="field"><label for="p-day">PER 24 HOURS</label><input class="in" id="p-day" value="1" inputmode="decimal"></div>
+    </div>
+    <div class="field"><label for="p-allow">ALLOWED CONTRACTS (OPTIONAL, COMMA SEPARATED)</label><input class="in" id="p-allow" placeholder="0x…, 0x…" autocomplete="off" spellcheck="false"></div>
+    <div class="row"><button class="btn" id="p-sign">Sign the policy</button></div>
+    <div class="out" id="p-out"></div>
+  </div>
+  <div class="block">
+    <h3>Look up a Safe</h3><p class="sub">Owners, threshold, nonce, balance and the policy the gateway holds for it. No wallet needed.</p>
+    <div class="grid2">
+      <div class="field"><label for="l-chain">CHAIN</label><select class="in js-chain" id="l-chain"></select></div>
+      <div class="field"><label for="l-safe">SAFE</label><input class="in" id="l-safe" placeholder="0x…" autocomplete="off" spellcheck="false"></div>
+    </div>
+    <div class="row"><button class="btn ghost" id="l-go">Look up</button></div>
+    <div class="out" id="l-out"></div>
+  </div>
+</main>

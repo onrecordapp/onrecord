@@ -1,0 +1,35 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#000"><meta name="referrer" content="no-referrer">
+<title>Review and sign</title><meta name="description" content="Fresh simulation and verdict before you sign in your own wallet."><meta name="robots" content="noindex">
+<link rel="canonical" href="https://onrecordapp.xyz/sign"><link rel="icon" href="/img/favicon.png" type="image/png"><link rel="apple-touch-icon" href="/img/icon-180.png">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Onrecord"><meta property="og:title" content="Review and sign"><meta property="og:description" content="Fresh simulation and verdict before you sign in your own wallet."><meta property="og:url" content="https://onrecordapp.xyz/sign"><meta property="og:image" content="https://onrecordapp.xyz/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content="@onrecordapp"><meta name="twitter:image" content="https://onrecordapp.xyz/img/og.jpg">
+<link rel="preload" href="/fonts/geist.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/css/site.css?v=4">
+</head><body data-page="sign">
+<header class="nav"><div class="wrap">
+  <a class="brand" href="/"><span class="mark"><i></i></span>onrecord</a>
+  <nav class="links"><a href="/record">Record</a><a href="/wallets">Wallets</a><a href="/developers">Developers</a><a href="/docs">Docs</a></nav>
+  <div class="row"><button class="btn sm js-copy js-mcp-copy" data-copy="https://onrecordapp.xyz/mcp">Copy MCP URL</button><button class="menu-btn" id="menu-btn" aria-expanded="false">Menu</button></div>
+</div></header>
+<nav class="mnav" id="mnav"><a href="/">Home</a><a href="/record">Record</a><a href="/wallets">Wallets</a><a href="/developers">Developers</a><a href="/docs">Docs</a><a href="/verify">Verify</a><a href="/token">Token</a><a href="/transparency">Transparency</a></nav>
+<main class="wrap page">
+  <div class="page-head"><p class="num">Sign</p><h1 id="s-title">Review before you sign.</h1><p id="s-lede">This page re-runs the simulation and the risk check on the latest block. You sign in your own wallet. Onrecord never sees your key.</p></div>
+  <div id="s-body" hidden>
+    <article class="rec">
+      <div class="rec-top"><b><i></i>Record <a id="s-rec" href="/record">…</a></b><span id="s-chain"></span></div>
+      <p class="plain" id="s-plain"></p>
+      <dl class="kv"><div><dt>You send</dt><dd id="s-send"></dd></div><div><dt>You get</dt><dd id="s-get"></dd></div><div><dt>Network fee</dt><dd id="s-gas"></dd></div></dl>
+      <div class="verdict" id="s-v"><i></i><b id="s-vt"></b><span id="s-why"></span></div>
+    </article>
+    <div class="block out">
+      <h3>Transaction</h3><p class="sub" id="s-exp"></p>
+      <dl class="kv2" id="s-kv"></dl>
+      <div class="row out"><button class="btn" id="s-connect">Connect wallet</button><button class="btn" id="s-send-btn" hidden>Sign and send</button><span class="muted small" id="s-acct"></span></div>
+      <div id="s-msg"></div>
+    </div>
+  </div>
+  <div id="s-err" class="note err" hidden></div>
+</main>
+
+<footer><div class="wrap"><a class="brand" href="/"><span class="mark"><i></i></span>onrecord</a><nav><a href="/docs">Docs</a><a href="/developers">Developers</a><a href="/record">Record</a><a href="/verify">Verify</a><a href="/token">Token</a><a href="/transparency">Transparency</a><a href="/terms">Terms</a><a href="https://x.com/onrecordapp" rel="noopener" target="_blank">X</a><a href="https://github.com/onrecordapp/onrecord" rel="noopener" target="_blank">GitHub</a></nav></div></footer>
+<div class="toast" id="toast">Copied</div>
+<script src="/js/app.js?v=5" defer></script></body></html>

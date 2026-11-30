@@ -1,0 +1,30 @@
+<main class="wrap page">
+  <div class="page-head"><p class="num">Developers</p><h1>One URL for your agent.</h1><p>Streamable HTTP MCP at <code class="mono js-mcp">https://onrecordapp.xyz/mcp</code>. No key, no session. The same tools are a plain JSON API.</p></div>
+  <section id="connect">
+    <div class="tabs" id="tabs"><button class="tab on" data-t="claude">Claude</button><button class="tab" data-t="chatgpt">ChatGPT</button><button class="tab" data-t="cursor">Cursor</button><button class="tab" data-t="vscode">VS Code</button><button class="tab" data-t="grok">Grok</button><button class="tab" data-t="http">HTTP API</button></div>
+    <div class="connect"><ol class="how" id="how-list"></ol><div class="code"><pre id="code"></pre><button class="btn ghost sm" id="copy-code">Copy</button></div></div>
+  </section>
+  <section class="s" id="try">
+    <div class="s-head"><p class="num">Playground</p><h2>Check any transaction.</h2><p>Fill in a target and optional calldata. This calls the same risk_check your agent gets, and the result lands on the record.</p></div>
+    <div class="block">
+      <div class="grid2">
+        <div class="field"><label for="t-chain">CHAIN</label><select class="in js-chain" id="t-chain"></select></div>
+        <div class="field"><label for="t-to">TO</label><input class="in" id="t-to" value="0x4200000000000000000000000000000000000006" autocomplete="off" spellcheck="false"></div>
+        <div class="field"><label for="t-value">VALUE (NATIVE)</label><input class="in" id="t-value" value="0.1" inputmode="decimal"></div>
+        <div class="field"><label for="t-from">FROM (OPTIONAL)</label><input class="in" id="t-from" placeholder="0x… leave empty to use a funded simulation account" autocomplete="off" spellcheck="false"></div>
+      </div>
+      <div class="field"><label for="t-data">DATA (OPTIONAL)</label><textarea class="in" id="t-data" spellcheck="false">0xd0e30db0</textarea></div>
+      <div class="row"><button class="btn" id="t-go">Run risk check</button><button class="btn ghost" id="t-prep">Get a signing link</button></div>
+      <div class="out" id="t-out"></div>
+    </div>
+  </section>
+  <section class="s" id="tools">
+    <div class="s-head"><p class="num">Tools</p><h2>What your agent can call.</h2><p>Served live from <code class="mono">tools/list</code>.</p></div>
+    <div class="toolgrid" id="toolgrid"><div><b>Loading…</b></div></div>
+  </section>
+  <section class="s" id="status">
+    <div class="s-head"><p class="num">Status</p><h2>Chains right now.</h2><p>Latest block and gas price read from public RPCs a moment ago.</p></div>
+    <table class="feed"><thead><tr><th>Chain</th><th>Id</th><th>Block</th><th class="hide-m">Gas (gwei)</th><th>Trace</th></tr></thead><tbody id="status-rows"><tr><td colspan="5" class="muted">Loading…</td></tr></tbody></table>
+    <p class="recline"><a href="/api/v1/openapi.json" target="_blank" rel="noopener">OpenAPI</a> · <a href="/llms.txt" target="_blank" rel="noopener">llms.txt</a> · <a href="/docs#api">HTTP reference</a></p>
+  </section>
+</main>

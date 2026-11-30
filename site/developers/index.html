@@ -1,0 +1,47 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#000"><meta name="referrer" content="no-referrer">
+<title>Developers: connect Onrecord to Claude, ChatGPT, Cursor and VS Code</title><meta name="description" content="MCP connect guides, live tool list, a playground and the HTTP API.">
+<link rel="canonical" href="https://onrecordapp.xyz/developers"><link rel="icon" href="/img/favicon.png" type="image/png"><link rel="apple-touch-icon" href="/img/icon-180.png">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Onrecord"><meta property="og:title" content="Developers: connect Onrecord to Claude, ChatGPT, Cursor and VS Code"><meta property="og:description" content="MCP connect guides, live tool list, a playground and the HTTP API."><meta property="og:url" content="https://onrecordapp.xyz/developers"><meta property="og:image" content="https://onrecordapp.xyz/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content="@onrecordapp"><meta name="twitter:image" content="https://onrecordapp.xyz/img/og.jpg">
+<link rel="preload" href="/fonts/geist.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/css/site.css?v=4">
+</head><body data-page="developers">
+<header class="nav"><div class="wrap">
+  <a class="brand" href="/"><span class="mark"><i></i></span>onrecord</a>
+  <nav class="links"><a href="/record">Record</a><a href="/wallets">Wallets</a><a href="/developers" class=on>Developers</a><a href="/docs">Docs</a></nav>
+  <div class="row"><button class="btn sm js-copy js-mcp-copy" data-copy="https://onrecordapp.xyz/mcp">Copy MCP URL</button><button class="menu-btn" id="menu-btn" aria-expanded="false">Menu</button></div>
+</div></header>
+<nav class="mnav" id="mnav"><a href="/">Home</a><a href="/record">Record</a><a href="/wallets">Wallets</a><a href="/developers">Developers</a><a href="/docs">Docs</a><a href="/verify">Verify</a><a href="/token">Token</a><a href="/transparency">Transparency</a></nav>
+<main class="wrap page">
+  <div class="page-head"><p class="num">Developers</p><h1>One URL for your agent.</h1><p>Streamable HTTP MCP at <code class="mono js-mcp">https://onrecordapp.xyz/mcp</code>. No key, no session. The same tools are a plain JSON API.</p></div>
+  <section id="connect">
+    <div class="tabs" id="tabs"><button class="tab on" data-t="claude">Claude</button><button class="tab" data-t="chatgpt">ChatGPT</button><button class="tab" data-t="cursor">Cursor</button><button class="tab" data-t="vscode">VS Code</button><button class="tab" data-t="grok">Grok</button><button class="tab" data-t="http">HTTP API</button></div>
+    <div class="connect"><ol class="how" id="how-list"></ol><div class="code"><pre id="code"></pre><button class="btn ghost sm" id="copy-code">Copy</button></div></div>
+  </section>
+  <section class="s" id="try">
+    <div class="s-head"><p class="num">Playground</p><h2>Check any transaction.</h2><p>Fill in a target and optional calldata. This calls the same risk_check your agent gets, and the result lands on the record.</p></div>
+    <div class="block">
+      <div class="grid2">
+        <div class="field"><label for="t-chain">CHAIN</label><select class="in js-chain" id="t-chain"></select></div>
+        <div class="field"><label for="t-to">TO</label><input class="in" id="t-to" value="0x4200000000000000000000000000000000000006" autocomplete="off" spellcheck="false"></div>
+        <div class="field"><label for="t-value">VALUE (NATIVE)</label><input class="in" id="t-value" value="0.1" inputmode="decimal"></div>
+        <div class="field"><label for="t-from">FROM (OPTIONAL)</label><input class="in" id="t-from" placeholder="0x… leave empty to use a funded simulation account" autocomplete="off" spellcheck="false"></div>
+      </div>
+      <div class="field"><label for="t-data">DATA (OPTIONAL)</label><textarea class="in" id="t-data" spellcheck="false">0xd0e30db0</textarea></div>
+      <div class="row"><button class="btn" id="t-go">Run risk check</button><button class="btn ghost" id="t-prep">Get a signing link</button></div>
+      <div class="out" id="t-out"></div>
+    </div>
+  </section>
+  <section class="s" id="tools">
+    <div class="s-head"><p class="num">Tools</p><h2>What your agent can call.</h2><p>Served live from <code class="mono">tools/list</code>.</p></div>
+    <div class="toolgrid" id="toolgrid"><div><b>Loading…</b></div></div>
+  </section>
+  <section class="s" id="status">
+    <div class="s-head"><p class="num">Status</p><h2>Chains right now.</h2><p>Latest block and gas price read from public RPCs a moment ago.</p></div>
+    <table class="feed"><thead><tr><th>Chain</th><th>Id</th><th>Block</th><th class="hide-m">Gas (gwei)</th><th>Trace</th></tr></thead><tbody id="status-rows"><tr><td colspan="5" class="muted">Loading…</td></tr></tbody></table>
+    <p class="recline"><a href="/api/v1/openapi.json" target="_blank" rel="noopener">OpenAPI</a> · <a href="/llms.txt" target="_blank" rel="noopener">llms.txt</a> · <a href="/docs#api">HTTP reference</a></p>
+  </section>
+</main>
+
+<footer><div class="wrap"><a class="brand" href="/"><span class="mark"><i></i></span>onrecord</a><nav><a href="/docs">Docs</a><a href="/developers">Developers</a><a href="/record">Record</a><a href="/verify">Verify</a><a href="/token">Token</a><a href="/transparency">Transparency</a><a href="/terms">Terms</a><a href="https://x.com/onrecordapp" rel="noopener" target="_blank">X</a><a href="https://github.com/onrecordapp/onrecord" rel="noopener" target="_blank">GitHub</a></nav></div></footer>
+<div class="toast" id="toast">Copied</div>
+<script src="/js/app.js?v=5" defer></script></body></html>

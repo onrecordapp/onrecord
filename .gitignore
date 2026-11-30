@@ -1,0 +1,8 @@
+node_modules/
+.wrangler/
+*.log
+.dev.vars
+wrangler.toml
+site/_worker.js
+CHECKLIST.md
+__pycache__/
