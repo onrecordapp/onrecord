@@ -1,0 +1,21 @@
+# Telegram bot Worker. Copy to wrangler.toml (not committed) and fill in.
+# Secrets (wrangler secret put): TELEGRAM_BOT_TOKEN, TG_SECRET (webhook secret_token), TG_TEST_KEY (optional, for test/bot.mjs)
+name = "onrecord-bot"
+main = "worker.js"
+compatibility_date = "2025-09-01"
+workers_dev = false
+routes = [{ pattern = "example.com/__tg/*", zone_name = "example.com" }]
+
+[triggers]
+crons = ["* * * * *"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "your-db"
+database_id = "00000000-0000-0000-0000-000000000000"
+
+[vars]
+SITE_LIVE = "0"
+PUBLIC_ORIGIN = "https://example.com"
+TG_BOT_NAME = "your_bot"
+# after the token launch, same as the site: TOKEN_ADDRESS, TOKEN_CHAIN, TIER_MIN

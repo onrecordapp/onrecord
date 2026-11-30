@@ -152,17 +152,14 @@ const pages = {
     $('#more').addEventListener('click', () => load(true));
     api('/stats').then(s => { $('#st-total').textContent = s.total.toLocaleString('en-US'); ['pass', 'warn', 'block'].forEach(v => $('#st-' + v).textContent = (s.by_verdict[v] || 0).toLocaleString('en-US')); }).catch(() => { });
     api('/digests?limit=24').then(j => {
-      const an = j.anchor;
-      $('#anc-line').innerHTML = an ? `Digests are written to <a href="${esc(an.contract_url)}" target="_blank" rel="noopener">the anchor contract</a> on ${esc(an.chain_name)}.` : 'Not written on chain yet; recompute any digest on <a href="/verify">Verify</a>.';
-      const cell = d => !an ? '<span class="muted small">off-chain</span>' : d.anchor_ok === 1 ? `<a class="small" href="${esc(an.tx_url + d.anchor_tx)}" target="_blank" rel="noopener">tx ${esc(d.anchor_tx.slice(0, 10))}…</a>` : d.anchor_ok === 0 && d.anchor_tx ? `<a class="small err" href="${esc(an.tx_url + d.anchor_tx)}" target="_blank" rel="noopener">mismatch</a>` : String(d.anchor_tx || '').startsWith('pending:') ? '<span class="muted small">pending</span>' : an.last_anchored_hour && d.hour < an.last_anchored_hour ? '<span class="muted small">covered by a later hour</span>' : '<span class="muted small">not written yet</span>';
-      $('#digests').innerHTML = j.digests.map(d => `<tr><td title="${esc(iso(d.hour_start))}">Hour #${esc(d.hour)} · closed ${esc(ago(d.hour_start + 3600))}</td><td>${esc(d.count)}</td><td class="mono small">${esc(d.digest.slice(0, 16))}…</td><td class="mono small hide-m">${esc(d.prev.slice(0, 16))}…</td><td>${cell(d)}</td></tr>`).join('') || '<tr><td colspan="5" class="muted">The first digest closes at the end of the first hour with records.</td></tr>';
-    }).catch(e => { $('#digests').innerHTML = `<tr><td colspan="5" class="muted">${esc(e.message)}</td></tr>`; });
+      $('#digests').innerHTML = j.digests.map(d => `<tr><td title="${esc(iso(d.hour_start))}">Hour #${esc(d.hour)} · closed ${esc(ago(d.hour_start + 3600))}</td><td>${esc(d.count)}</td><td class="mono small">${esc(d.digest.slice(0, 16))}…</td><td class="mono small hide-m">${esc(d.prev.slice(0, 16))}…</td></tr>`).join('') || '<tr><td colspan="4" class="muted">The first digest closes at the end of the first hour with records.</td></tr>';
+    }).catch(e => { $('#digests').innerHTML = `<tr><td colspan="4" class="muted">${esc(e.message)}</td></tr>`; });
     load(false);
     setInterval(() => { if (!document.hidden && verdict === 'all' && !before) load(false); }, 15000);
   },
 
   async verify() {
-    crosscheckPanel(); anchorPanel();
+    crosscheckPanel();
     const run = async k => {
       k = (k || '').trim(); if (!k) return;
       const out = $('#v-out'); out.hidden = false; $('#v-checks').innerHTML = '<li class="muted">Checking…</li>'; $('#v-kv').innerHTML = ''; $('#v-body').textContent = '';
@@ -362,7 +359,6 @@ const pages = {
   },
 
   async transparency() {
-    api('/anchor').then(a => { $('#tr-anc').innerHTML = anchorRows(a); }).catch(e => { $('#tr-anc').innerHTML = `<dt>Error</dt><dd>${esc(e.message)}</dd>`; });
     try {
       const c = await api('/config');
       $('#tr-safe').innerHTML = [['Safe factory v1.4.1', c.safe.factory], ['Safe singleton', c.safe.singleton], ['SafeL2 singleton', c.safe.singletonL2], ['Fallback handler', c.safe.fallbackHandler], ['AllowanceModule v0.1.1', c.safe.allowanceModule], ['MultiSendCallOnly v1.4.1', c.safe.multiSendCallOnly]].map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('');
@@ -375,32 +371,6 @@ const pages = {
     } catch (e) { $('#tr-safe').innerHTML = `<dt>Error</dt><dd>${esc(e.message)}</dd>`; }
   },
 };
-
-function anchorRows(a) {
-  if (!a.enabled) return `<dt>Status</dt><dd>${esc(a.note)}</dd>`;
-  const r = [['Status', 'Live on ' + a.chain + (a.mode === 'auto' ? ', written automatically every hour' : ', written by the owner wallet')], ['Contract', `<a class="mono" href="${esc(a.explorer)}" target="_blank" rel="noopener">${esc(a.contract)}</a>`, 1],
-    ['Owner', a.owner || '—'], ['Poster', a.poster || '—'], ['Last hour on chain', a.last_onchain_hour ? '#' + a.last_onchain_hour : 'none yet'], ['Hours anchored and matching', String(a.anchored_hours)], ['Pending', a.pending ? `Hour #${a.pending.hour} · ${a.pending.digest.slice(0, 16)}…` : 'nothing']];
-  return r.map(([k, v, raw]) => `<dt>${esc(k)}</dt><dd${/^0x/.test(v) ? ' class="mono"' : ''}>${raw ? v : esc(v)}</dd>`).join('');
-}
-
-function anchorPanel() {
-  let st = null;
-  const load = () => api('/anchor').then(a => { st = a; $('#anc-kv').innerHTML = anchorRows(a); $('#anc-act').hidden = !(a.enabled && a.mode !== 'auto' && a.pending); }).catch(e => { $('#anc-kv').innerHTML = `<dt>Error</dt><dd>${esc(e.message)}</dd>`; });
-  load();
-  $('#anc-go').addEventListener('click', async () => {
-    const out = $('#anc-out');
-    try {
-      if (!st || !st.pending) return note(out, 'Nothing pending.');
-      const acct = await W.connect();
-      const allowed = [st.owner, st.poster].filter(Boolean).map(x => x.toLowerCase());
-      if (allowed.length && !allowed.includes(acct)) return note(out, 'This wallet is not the owner or poster of the anchor contract.', 'err');
-      if (CHAINS[st.pending.tx.chain] && CHAINS[st.pending.tx.chain].id === st.chain_id) await W.chain(st.pending.tx.chain);
-      note(out, 'Confirm the transaction in your wallet. It writes hour #' + st.pending.hour + ' and moves no funds.');
-      const h = await W.send(st.pending.tx, acct);
-      note(out, 'Sent: ' + h + '. It shows here once the chain includes it.', 'okk'); setTimeout(load, 8000);
-    } catch (e) { note(out, werr(e), 'err'); }
-  });
-}
 
 function crosscheckPanel() {
   const run = async fresh => {

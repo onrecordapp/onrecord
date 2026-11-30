@@ -15,17 +15,13 @@
   <div class="page-head"><p class="num">Transparency</p><h1>What runs, and where.</h1><p>Everything Onrecord does, the contracts it points to and what it keeps. The live list below is read from our own config endpoint.</p></div>
   <div class="block">
     <h3>Keys and funds</h3>
-    <ul class="chk"><li><b class="amber">·</b>We never ask for, receive or store private keys or seed phrases.</li><li><b class="amber">·</b>We never sign or send transactions. Signing links open your own wallet.</li><li><b class="amber">·</b>We hold no funds. Agent wallets are official Safe contracts that you create.</li><li><b class="amber">·</b>The one custom contract is the digest anchor: it stores hourly digests, accepts no funds and can move nothing. <a href="/contracts/OnrecordAnchor.sol" target="_blank" rel="noopener">Source</a>.</li></ul>
+    <ul class="chk"><li><b class="amber">·</b>We never ask for, receive or store private keys or seed phrases.</li><li><b class="amber">·</b>We never sign or send transactions. Signing links open your own wallet.</li><li><b class="amber">·</b>We hold no funds. Agent wallets are official Safe contracts that you create.</li><li><b class="amber">·</b>We deploy no contracts of our own. Record hashes and hourly digests are kept off-chain and published in full.</li></ul>
   </div>
   <div class="block">
     <h3>Contracts we use</h3><p class="sub">The same canonical addresses on every supported chain.</p>
     <dl class="kv2" id="tr-safe"></dl>
     <div class="out"><button class="btn ghost sm" id="tr-check">Check code on every chain now</button></div>
     <div class="out" id="tr-out"></div>
-  </div>
-  <div class="block">
-    <h3>Digest anchor</h3><p class="sub">Live status of the on-chain digest contract.</p>
-    <dl class="kv2" id="tr-anc"><dt>Status</dt><dd>Reading…</dd></dl>
   </div>
   <div class="block">
     <h3>Chains and data sources</h3><p class="sub">Public RPC endpoints with fallbacks, Sourcify for verified source, the Elysium explorer, a public signature database and a community scam-address list.</p>
@@ -44,6 +40,6 @@
   </div>
 </main>
 
-<footer><div class="wrap"><a class="brand" href="/"><span class="mark"><i></i></span>onrecord</a><nav><a href="/docs">Docs</a><a href="/developers">Developers</a><a href="/record">Record</a><a href="/verify">Verify</a><a href="/token">Token</a><a href="/burns">Burns</a><a href="/transparency">Transparency</a><a href="/terms">Terms</a><a href="https://x.com/onrecordapp" rel="noopener" target="_blank">X</a><a href="https://github.com/onrecordapp/onrecord" rel="noopener" target="_blank">GitHub</a></nav></div></footer>
+<footer><div class="wrap"><a class="brand" href="/"><span class="mark"><i></i></span>onrecord</a><nav><a href="/docs">Docs</a><a href="/developers">Developers</a><a href="/record">Record</a><a href="/verify">Verify</a><a href="/token">Token</a><a href="/burns">Burns</a><a href="/transparency">Transparency</a><a href="/terms">Terms</a><a href="https://x.com/onrecordapp" rel="noopener" target="_blank">X</a><a href="https://t.me/onrecordapp_bot" rel="noopener" target="_blank">Telegram</a><a href="https://github.com/onrecordapp/onrecord" rel="noopener" target="_blank">GitHub</a></nav></div></footer>
 <div class="toast" id="toast">Copied</div>
 <script src="/js/app.js?v=7" defer></script></body></html>

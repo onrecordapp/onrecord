@@ -17,8 +17,8 @@
     <table class="feed"><thead><tr><th>Time</th><th>Chain</th><th>Verdict</th><th class="hide-m">What</th><th>Hash</th></tr></thead><tbody id="feed"><tr><td colspan="5" class="muted">Loading…</td></tr></tbody></table>
     <div class="row out"><button class="btn ghost sm" id="more">Older</button><span class="muted small" id="feed-note"></span></div>
     <div class="block out" id="dig">
-      <h3>Hourly digests</h3><p class="sub">digest = sha256(previous digest : hour : count : root). The root is the sha256 of that hour's record hashes, in order, one per line. <span id="anc-line"></span></p>
-      <table class="feed"><thead><tr><th>Hour</th><th>Records</th><th>Digest</th><th class="hide-m">Previous</th><th>On chain</th></tr></thead><tbody id="digests"><tr><td colspan="5" class="muted">Loading…</td></tr></tbody></table>
+      <h3>Hourly digests</h3><p class="sub">digest = sha256(previous digest : hour : count : root). The root is the sha256 of that hour's record hashes, in order, one per line. Digests are kept off-chain and published here and at <a href="/api/v1/digests" target="_blank" rel="noopener">/api/v1/digests</a>. Recompute any of them on <a href="/verify">Verify</a>.</p>
+      <table class="feed"><thead><tr><th>Hour</th><th>Records</th><th>Digest</th><th class="hide-m">Previous</th></tr></thead><tbody id="digests"><tr><td colspan="5" class="muted">Loading…</td></tr></tbody></table>
     </div>
   </div>
   <div id="rec-one" hidden>

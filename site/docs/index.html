@@ -14,7 +14,7 @@
 <main class="wrap page">
   <div class="page-head"><p class="num">Docs</p><h1>How Onrecord works.</h1><p>Everything the gateway does, every rule it applies and every limit it has.</p></div>
   <div class="doc-wrap">
-    <nav class="toc"><a href="#quick">Quickstart</a><a href="#flow">The flow</a><a href="#tools">MCP tools</a><a href="#rules">Risk rules</a><a href="#sign">Signing links</a><a href="#safe">Agent wallets</a><a href="#record">Record and digests</a><a href="#anchor">On-chain anchor</a><a href="#crosscheck">Cross-check</a><a href="#x402">Paid calls (x402)</a><a href="#token">Token</a><a href="#api">HTTP API</a><a href="#limits">Limits</a></nav>
+    <nav class="toc"><a href="#quick">Quickstart</a><a href="#flow">The flow</a><a href="#tools">MCP tools</a><a href="#rules">Risk rules</a><a href="#sign">Signing links</a><a href="#safe">Agent wallets</a><a href="#record">Record and digests</a><a href="#crosscheck">Cross-check</a><a href="#x402">Paid calls (x402)</a><a href="#token">Token</a><a href="#api">HTTP API</a><a href="#machine">For AI agents</a><a href="#links">Links</a><a href="#limits">Limits</a></nav>
     <div class="doc">
       <h2 id="quick">Quickstart</h2>
       <p>Add <code class="js-mcp">https://onrecordapp.xyz/mcp</code> as a remote MCP server in your client. No key and no sign-up. Then ask your AI, for example: <code>check this approval before I sign it</code> or <code>what is the USDC balance of 0x… on Base</code>. Guides per client are on <a href="/developers">Developers</a>.</p>
@@ -69,10 +69,7 @@
       <p>Safe v1.4.1 from the official factory <code>0x4e1DCf7AD4e460CfD30791CCC4F9c8a4f820ec67</code> (singleton <code>SafeL2</code>, <code>Safe</code> on Ethereum), with you as the only owner. A second transaction from your wallet runs one batch through <code>MultiSendCallOnly</code> <code>0x9641d764fc13c8B624c04430C7356C1C7C8102e2</code>: <code>enableModule</code> for the canonical Safe AllowanceModule v0.1.1 <code>0xAA46724893dedD72658219405185Fb0Fc91e091C</code>, <code>addDelegate(agent)</code> and <code>setAllowance(agent, token, amount, resetMinutes)</code>. Same addresses and bytecode on all five chains. The agent is not an owner: its only power is <code>executeAllowanceTransfer</code>, a plain transfer from the Safe up to the allowance left, which the module checks on chain. Swaps, approvals and any other call need your signature. You choose the token, the amount and the period. To change it, call <code>agent_wallet_plan</code> again with <code>safe</code> and the new values: one signature, and the new allowance replaces the old one. To stop the agent, call it with <code>safe</code> and <code>revoke: true</code>: one signature runs <code>removeDelegate(agent, true)</code> and every allowance is gone.</p>
 
       <h2 id="record">Record and digests</h2>
-      <p>Record hash = sha256 of the canonical JSON (sorted keys, no spaces) of <code>{v, id, ts, chain, kind, target, verdict, rules (sorted), payload_hash}</code>. The payload hash is sha256 of the canonical <code>{chain, from, to, value, data}</code>. Each UTC hour: <code>root = sha256(hashes ordered by time then id, joined by "\n")</code>, <code>digest = sha256(prev + ":" + hour + ":" + count + ":" + root)</code>, where hour is the unix time divided by 3600 and the first prev is 64 zeros. Recompute any of it on <a href="/verify">Verify</a>.</p>
-
-      <h2 id="anchor">On-chain anchor</h2>
-      <p>The anchor contract (<a href="/contracts/OnrecordAnchor.sol" target="_blank" rel="noopener">source</a>) has one write: <code>anchor(hour, digest, count, root)</code>, callable by its owner or a poster address, only for an hour after the last one written. It emits <code>Anchored(hour, digest, count, root)</code>, holds no funds and calls nothing. The gateway reads these events back and marks each digest on <a href="/record">Record</a> as matching or not. Status: <a href="/api/v1/anchor" target="_blank" rel="noopener">/api/v1/anchor</a>.</p>
+      <p>Record hash = sha256 of the canonical JSON (sorted keys, no spaces) of <code>{v, id, ts, chain, kind, target, verdict, rules (sorted), payload_hash}</code>. The payload hash is sha256 of the canonical <code>{chain, from, to, value, data}</code>. Each UTC hour: <code>root = sha256(hashes ordered by time then id, joined by "\n")</code>, <code>digest = sha256(prev + ":" + hour + ":" + count + ":" + root)</code>, where hour is the unix time divided by 3600 and the first prev is 64 zeros. Hashes and digests are kept off-chain and published at <a href="/api/v1/digests" target="_blank" rel="noopener">/api/v1/digests</a>; because each digest includes the previous one, editing any past record changes every later digest. Recompute any of it on <a href="/verify">Verify</a>.</p>
 
       <h2 id="crosscheck">Cross-check</h2>
       <p>Every chain is read from two RPC providers on different domains, and from a public explorer where one answers without a key. For a block about five minutes old, all block hashes must be equal; the Safe factory code must hash the same on both RPCs; the two heads must be close. The result is on <a href="/verify">Verify</a> and at <a href="/api/v1/crosscheck" target="_blank" rel="noopener">/api/v1/crosscheck</a>.</p>
@@ -93,8 +90,14 @@
       <tr><td><code>GET /records</code>, <code>/records/{id}</code>, <code>/verify/{id}</code>, <code>/digests</code>, <code>/stats</code></td><td>The public record.</td></tr>
       <tr><td><code>GET /sign/{token}</code>, <code>POST /records/{id}/submitted</code></td><td>Signing links.</td></tr>
       <tr><td><code>POST /tier</code></td><td>Gasless holder check.</td></tr>
-      <tr><td><code>GET /crosscheck</code>, <code>/anchor</code>, <code>/burns</code>, <code>/x402</code></td><td>Cross-check, anchor status, burns, paid-call terms.</td></tr>
+      <tr><td><code>GET /crosscheck</code>, <code>/burns</code>, <code>/x402</code></td><td>Cross-check, burns, paid-call terms.</td></tr>
       <tr><td><code>POST /batch_risk_check</code></td><td>Paid per call: up to 20 risk checks.</td></tr></table>
+
+      <h2 id="machine">For AI agents</h2>
+      <p>Everything an agent needs is machine-readable: the MCP endpoint <code class="js-mcp">https://onrecordapp.xyz/mcp</code> (streamable HTTP, no key), <a href="/llms.txt" target="_blank" rel="noopener">llms.txt</a> with tools, rules and endpoints in plain text, and <a href="/api/v1/openapi.json" target="_blank" rel="noopener">openapi.json</a>. Connect guides for Claude, ChatGPT, Cursor, VS Code and Grok are on <a href="/developers">Developers</a>.</p>
+
+      <h2 id="links">Links</h2>
+      <p>X: <a href="https://x.com/onrecordapp" target="_blank" rel="noopener">@onrecordapp</a>. Telegram: <a href="https://t.me/onrecordapp_bot" target="_blank" rel="noopener">@onrecordapp_bot</a>. Code: <a href="https://github.com/onrecordapp/onrecord" target="_blank" rel="noopener">github.com/onrecordapp/onrecord</a>.</p>
 
       <h2 id="limits">Limits</h2>
       <ul><li>60 requests a minute per IP across MCP and API; 300 for holders. Above that, paid calls when they are on.</li><li>Simulation is a snapshot. State can change before you sign.</li><li>No call traces on Elysium yet, so asset changes there show what the request sends.</li><li>Fresh-contract and token-transfer checks depend on archive and override support of public RPCs; when they cannot run you see an <code>_unknown</code> warning.</li><li>No contract audit and no sanctions screening.</li><li>Not live: swaps, private sends, copy trading, an on-chain cap module, sharing fees with holders. <code>/api/v1/config</code> lists exactly what is live.</li></ul>
@@ -102,6 +105,6 @@
   </div>
 </main>
 
-<footer><div class="wrap"><a class="brand" href="/"><span class="mark"><i></i></span>onrecord</a><nav><a href="/docs">Docs</a><a href="/developers">Developers</a><a href="/record">Record</a><a href="/verify">Verify</a><a href="/token">Token</a><a href="/burns">Burns</a><a href="/transparency">Transparency</a><a href="/terms">Terms</a><a href="https://x.com/onrecordapp" rel="noopener" target="_blank">X</a><a href="https://github.com/onrecordapp/onrecord" rel="noopener" target="_blank">GitHub</a></nav></div></footer>
+<footer><div class="wrap"><a class="brand" href="/"><span class="mark"><i></i></span>onrecord</a><nav><a href="/docs">Docs</a><a href="/developers">Developers</a><a href="/record">Record</a><a href="/verify">Verify</a><a href="/token">Token</a><a href="/burns">Burns</a><a href="/transparency">Transparency</a><a href="/terms">Terms</a><a href="https://x.com/onrecordapp" rel="noopener" target="_blank">X</a><a href="https://t.me/onrecordapp_bot" rel="noopener" target="_blank">Telegram</a><a href="https://github.com/onrecordapp/onrecord" rel="noopener" target="_blank">GitHub</a></nav></div></footer>
 <div class="toast" id="toast">Copied</div>
 <script src="/js/app.js?v=7" defer></script></body></html>

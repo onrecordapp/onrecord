@@ -7,7 +7,7 @@ const TRANSFER = '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523
 export function x402Config(env) {
   if (!env.X402_PAY_TO || !isAddress(env.X402_PAY_TO)) return null;
   const chain = getChain(env.X402_CHAIN || 'elysium');
-  const price = parseUnits(env.X402_PRICE_NATIVE || '0.01', 18);
+  const price = parseUnits(env.X402_PRICE_NATIVE || '0.0001', 18);
   const token = env.TOKEN_ADDRESS && isAddress(env.TOKEN_ADDRESS) && env.X402_PRICE_TOKEN ? {
     address: env.TOKEN_ADDRESS.toLowerCase(), chain: getChain(env.TOKEN_CHAIN || env.X402_CHAIN || 'elysium'),
     decimals: Number(env.TOKEN_DECIMALS || 18), price: parseUnits(env.X402_PRICE_TOKEN, Number(env.TOKEN_DECIMALS || 18)),

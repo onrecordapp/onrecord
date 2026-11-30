@@ -5,6 +5,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DOMAIN = 'https://onrecordapp.xyz'
 X = 'https://x.com/onrecordapp'
 GH = 'https://github.com/onrecordapp/onrecord'
+TG = 'https://t.me/onrecordapp_bot'
 PAGES = [
   # (source, out path, url path, title, description, page key)
   ('home.html', 'index.html', '/', 'Onrecord: an MCP gateway that lets AI agents use the chain without blind signing', 'One MCP URL gives your AI agents HyperEVM, Elysium, Ethereum, Base and Arbitrum. Every transaction is simulated, explained, risk-checked and left on a public record. You sign in your own wallet.', 'home'),
@@ -21,7 +22,7 @@ PAGES = [
   ('404.html', '404.html', None, 'Not found', 'This page does not exist.', 'notfound'),
 ]
 NAV = [('/record', 'Record', 'record'), ('/wallets', 'Wallets', 'wallets'), ('/developers', 'Developers', 'developers'), ('/docs', 'Docs', 'docs')]
-FOOT = [('/docs', 'Docs'), ('/developers', 'Developers'), ('/record', 'Record'), ('/verify', 'Verify'), ('/token', 'Token'), ('/burns', 'Burns'), ('/transparency', 'Transparency'), ('/terms', 'Terms'), (X, 'X'), (GH, 'GitHub')]
+FOOT = [('/docs', 'Docs'), ('/developers', 'Developers'), ('/record', 'Record'), ('/verify', 'Verify'), ('/token', 'Token'), ('/burns', 'Burns'), ('/transparency', 'Transparency'), ('/terms', 'Terms'), (X, 'X'), (TG, 'Telegram'), (GH, 'GitHub')]
 
 def layout(title, desc, key, url, body):
     canon = DOMAIN + (url if url and url != '/' else '/')

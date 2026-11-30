@@ -40,9 +40,14 @@
 Free tools stay free within 60 requests a minute. batch_risk_check and calls above the limit answer HTTP 402 with {"x402Version":1,"accepts":[...]} when paid calls are on. Pay payTo on chain, then repeat with header X-PAYMENT = base64({"x402Version":1,"scheme":"onchain-tx","network":"...","payload":{"txHash":"0x..."}}). Terms: https://onrecordapp.xyz/api/v1/x402
 
 ## Verification
-- Hourly digests can be anchored on Elysium: https://onrecordapp.xyz/api/v1/anchor
+- Hourly chained digests (kept off-chain, published in full): https://onrecordapp.xyz/api/v1/digests
 - Cross-check of chain reads: https://onrecordapp.xyz/api/v1/crosscheck
 - Burns read from the chain: https://onrecordapp.xyz/api/v1/burns
 
 ## Limits
 Simulation is a snapshot of the latest block. No call traces on Elysium yet. A pass is not a guarantee. Agent limits are enforced on chain by the Safe AllowanceModule; the agent can only make plain transfers within them. Not live: swaps, private sends, copy trading, fee sharing with holders.
+
+## Links
+- X: https://x.com/onrecordapp
+- Telegram: https://t.me/onrecordapp_bot
+- Code: https://github.com/onrecordapp/onrecord

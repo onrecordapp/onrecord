@@ -9,6 +9,7 @@ One URL gives an AI read access to five chains. Every transaction the AI prepare
 - HTTP API: `https://onrecordapp.xyz/api/v1` ([OpenAPI](https://onrecordapp.xyz/api/v1/openapi.json))
 - For agents: [llms.txt](https://onrecordapp.xyz/llms.txt)
 - X: https://x.com/onrecordapp
+- Telegram: https://t.me/onrecordapp_bot
 
 ## How it works
 
@@ -67,7 +68,7 @@ curl -s https://onrecordapp.xyz/mcp -H 'content-type: application/json' \
 - A `pass` is not a guarantee.
 - 60 requests per minute per IP (300 for token holders); above that, paid calls when x402 is on.
 - Not built: swaps, private sends, fee sharing with holders.
-- On-chain digest anchor: contract in `contracts/`, active once `ANCHOR_ADDRESS` is set. Pay-per-call: active once `X402_PAY_TO` is set. Burns and holder tier: active once `TOKEN_ADDRESS` is set.
+- Record hashes and hourly digests are kept off-chain and published in full; there is no contract of our own. Pay-per-call: active once `X402_PAY_TO` is set. Burns and holder tier: active once `TOKEN_ADDRESS` is set.
 
 ## Stack
 
@@ -80,10 +81,9 @@ node tools/build.mjs       # bundle src/ into site/_worker.js
 npx wrangler pages dev site
 node test/run.mjs http://localhost:8788
 node test/allowance.mjs          # AllowanceModule flow on a local fork (needs anvil)
-(cd contracts && forge test)
 ```
 
-Needs a D1 binding `DB` (schema in `schema.sql`, upgrades in `migrations/`) and a secret `SIGN_SECRET`. Optional settings (anchor, x402, token) are listed in `wrangler.example.toml`.
+Needs a D1 binding `DB` (schema in `schema.sql`, upgrades in `migrations/`) and a secret `SIGN_SECRET`. Optional settings (x402, token) are listed in `wrangler.example.toml`.
 
 ## License
 

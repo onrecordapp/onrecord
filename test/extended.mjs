@@ -92,20 +92,13 @@ if (c.features.holder_tier && process.env.TIER_KEY_FILE) {
   ok('every chain shows both values', x.chains.filter(c => c.status !== 'unavailable').every(c => c.checks.every(k => k.a !== undefined && k.b !== undefined)));
 }
 
-// anchor
-if (c.features.onchain_anchor) {
-  let [, a] = await get('/api/v1/anchor');
-  ok('anchor status', a.enabled && a.contract && a.owner, a.mode);
-  if (process.env.ANCHOR_WAIT) {
-    for (let i = 0; i < 10 && !(a.last_onchain_hour && a.anchored_hours > 0); i++) { await get('/api/v1/health'); await new Promise(z => setTimeout(z, 4000)); [, a] = await get('/api/v1/anchor'); }
-    ok('digest anchored and read back', a.last_onchain_hour > 0 && a.anchored_hours > 0, JSON.stringify({ last: a.last_onchain_hour, n: a.anchored_hours }));
-    const [, d] = await get('/api/v1/digests?limit=50');
-    const row = d.digests.find(x => x.hour === a.last_onchain_hour);
-    ok('digest row has tx and match', row && /^0x[0-9a-f]{64}$/.test(row.anchor_tx) && row.anchor_ok === 1 && d.anchor.tx_url, row && row.anchor_tx);
-  }
-} else {
-  const [, a] = await get('/api/v1/anchor');
-  ok('anchor off note', a.enabled === false && a.note);
+// no on-chain anchor: digests are off-chain and public
+{
+  const [st] = await get('/api/v1/anchor');
+  ok('no anchor endpoint', st.status === 404, st.status);
+  ok('config says digests off-chain', c.features.digests_onchain === false && c.features.onchain_anchor === undefined);
+  const [, d] = await get('/api/v1/digests?limit=5');
+  ok('digests storage label', d.storage === 'off-chain, public' && Array.isArray(d.digests) && d.anchor === undefined);
 }
 
 // rate limit -> 402 when paid calls are on

@@ -79,10 +79,7 @@ async def main():
         await pg.wait_for_function('/Read \\d|Could not/.test(document.querySelector("#xc-note").textContent)', timeout=60000)
         xr = await pg.locator('#xc-rows b.pill').all_text_contents(); ok('crosscheck table', len(xr) >= 10 and xr.count('MATCH') >= len(xr) - 3, f"{xr.count('MATCH')}/{len(xr)} " + await txt(pg, '#xc-note'))
         await pg.click('#xc-go'); await pg.wait_for_function('/Read \\d|Could not/.test(document.querySelector("#xc-note").textContent)', timeout=60000); ok('crosscheck re-run', True, await txt(pg, '#xc-note'))
-        ak = await txt(pg, '#anc-kv'); ok('anchor panel', ('Live on' in ak) or ('not set yet' in ak), ak[:140])
-        if not await pg.locator('#anc-act').is_hidden():
-            await pg.click('#anc-go'); await pg.wait_for_timeout(3000); ao = await txt(pg, '#anc-out')
-            ok('anchor write with wallet (mock, no broadcast)', 'Sent:' in ao or 'not the owner' in ao, ao[:120])
+        dw = await txt(pg, '#dig-where'); ok('verify off-chain note', 'off-chain' in dw and 'contract' not in dw.lower(), dw[:120])
         # burns
         await pg.goto(B + '/burns', wait_until='networkidle'); await pg.wait_for_timeout(4000)
         br_ = await txt(pg, '#b-rows'); ok('burns page', ('…' in br_ and 'transfer' in br_.lower()) or 'not live yet' in br_ or 'No transfers' in br_, br_[:140])
@@ -124,8 +121,8 @@ async def main():
         await pg.goto(B + '/transparency', wait_until='networkidle'); await pg.wait_for_timeout(1500)
         await pg.click('#tr-check'); await pg.wait_for_timeout(10000)
         oks = await pg.locator('#tr-out b[data-v=pass]').count(); ok('factory on 5 chains', oks == 5, oks)
-        ta = await txt(pg, '#tr-anc'); ok('transparency anchor', len(ta) > 10, ta[:100])
-        r = await pg.request.get(B + '/contracts/OnrecordAnchor.sol'); ok('contract source served', r.status == 200 and 'contract OnrecordAnchor' in await r.text())
+        r = await pg.request.get(B + '/contracts/OnrecordAnchor.sol'); ok('no contract source page', r.status == 404, r.status)
+        tb = (await pg.locator('main').inner_text()).lower(); ok('transparency: no anchor wording', 'anchor' not in tb and 'off-chain' in tb)
         # mobile menu
         m = await ctx.new_page(); watch(m); await m.set_viewport_size({'width': 390, 'height': 844})
         await m.goto(B + '/', wait_until='networkidle'); await m.click('.menu-btn, #menu, button:has-text("Menu")'); await m.wait_for_timeout(500)

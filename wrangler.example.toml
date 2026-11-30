@@ -19,17 +19,10 @@ SITE_LIVE = "1"                 # "0" serves a placeholder; full site via PREVIE
 # TOKEN_RPC = ""
 # TIER_MIN = ""                 # whole tokens needed for the holder tier
 
-# hourly digest anchor (contracts/OnrecordAnchor.sol)
-# ANCHOR_ADDRESS = ""
-# ANCHOR_CHAIN = "elysium"
-# ANCHOR_CHAIN_ID = ""
-# ANCHOR_RPC = ""
-# ANCHOR_FROM_BLOCK = ""
-
 # x402 paid calls
 # X402_PAY_TO = ""
 # X402_CHAIN = "elysium"
-# X402_PRICE_NATIVE = ""        # per call, in the native coin
+# X402_PRICE_NATIVE = "0.0001"  # per call, in the native coin
 # X402_PRICE_TOKEN = ""         # per call, in the token
 # X402_TOKEN_DISCOUNT_BPS = ""
 # X402_MAX_AGE = "3600"
@@ -40,4 +33,4 @@ SITE_LIVE = "1"                 # "0" serves a placeholder; full site via PREVIE
 # X402_EXACT_NAME = ""
 # X402_EXACT_VERSION = ""
 
-# secrets (wrangler pages secret put): SIGN_SECRET, PREVIEW_KEY, ANCHOR_KEY (optional poster key)
+# secrets (wrangler pages secret put): SIGN_SECRET, PREVIEW_KEY

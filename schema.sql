@@ -12,3 +12,7 @@ CREATE TABLE IF NOT EXISTS rl (k TEXT PRIMARY KEY, n INTEGER NOT NULL, exp INTEG
 CREATE TABLE IF NOT EXISTS nonces (n TEXT PRIMARY KEY, exp INTEGER NOT NULL, used INTEGER NOT NULL DEFAULT 0);
 CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS payments (tx TEXT PRIMARY KEY, chain TEXT NOT NULL, payer TEXT, asset TEXT NOT NULL, amount TEXT NOT NULL, credits INTEGER NOT NULL, used INTEGER NOT NULL DEFAULT 0, created INTEGER NOT NULL);
+-- Telegram bot: watched Safes per chat and the holder hook (empty until the token is live)
+CREATE TABLE IF NOT EXISTS tg_watch (chat_id TEXT NOT NULL, chain TEXT NOT NULL, safe TEXT NOT NULL, created INTEGER NOT NULL, PRIMARY KEY (chat_id, chain, safe));
+CREATE INDEX IF NOT EXISTS tg_watch_chain ON tg_watch(chain, safe);
+CREATE TABLE IF NOT EXISTS tg_holder (chat_id TEXT PRIMARY KEY, address TEXT NOT NULL, until INTEGER NOT NULL);

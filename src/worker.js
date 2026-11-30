@@ -6,7 +6,6 @@ import { tierFromHeader } from './actions.js';
 import { gate } from './gate.js';
 import { CHAINS } from './chains.js';
 import { x402Config, spend, paymentRequired, paymentResponseHeader } from './x402.js';
-import { anchorTick } from './anchor.js';
 
 const SEC = {
   'x-content-type-options': 'nosniff',
@@ -52,7 +51,6 @@ export default {
           rl = await rateLimit(env, ip, tier ? 300 : 60);
           if (!rl.ok) return xc ? paymentRequired(xc, resource, 'one call above the free rate limit', 'rate limited: 60 requests per minute per IP. Wait a minute or pay per call.') : json({ error: 'rate limited: 60 requests per minute per IP' }, 429, { 'retry-after': '60' });
         }
-        if (env.ANCHOR_ADDRESS && ctx && ctx.waitUntil) ctx.waitUntil(anchorTick(env).catch(() => { }));
         const res = (path === '/mcp' || path === '/api/mcp') ? await handleMcp(req, env, origin) : await handleApi(req, env, url, origin);
         if (rl) res.headers.set('x-ratelimit-remaining', String(rl.remaining));
         if (paid) res.headers.set('x-payment-response', paymentResponseHeader(paid));

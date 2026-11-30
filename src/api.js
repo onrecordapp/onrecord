@@ -1,7 +1,6 @@
 import { json, canonical, sha256hex } from './util.js';
 import { callTool, toolsFor, about, getChains, VERSION } from './tools.js';
 import { crosscheck } from './crosscheck.js';
-import { anchorStatus, anchorConfig } from './anchor.js';
 import { burns, burnsConfig } from './burns.js';
 import { x402Config, requirements } from './x402.js';
 import { loadSign, submitted, tierCheck, brief, txOut } from './actions.js';
@@ -25,7 +24,6 @@ export async function handleApi(req, env, url, origin) {
   if (G && p === '/openapi.json') return json(openapi(origin));
   if (G && p === '/tools') return json({ tools: toolsFor(env) });
   if (G && p === '/crosscheck') return json(await crosscheck());
-  if (G && p === '/anchor') return json(await anchorStatus(env));
   if (G && p === '/burns') return json(await burns(env));
   if (G && p === '/x402') { const c = x402Config(env); return json(c ? { enabled: true, x402Version: 1, header: 'X-PAYMENT', paid: ['tools/call batch_risk_check', 'POST /api/v1/batch_risk_check', 'any call above the free rate limit'], accepts: requirements(c, origin + '/api/v1/batch_risk_check', 'paid call') } : { enabled: false, note: 'Pay-per-call is not enabled yet. Every free tool works without payment.' }); }
   if (P && p === '/batch_risk_check') return json(await callTool(env, origin, 'batch_risk_check', body, 'api'));
@@ -44,7 +42,7 @@ export async function handleApi(req, env, url, origin) {
   if (P && p === '/tier') return json(await tierCheck(env, body));
   if (G && p === '/records') return json({ records: await feed(env, q) });
   if (G && p === '/stats') return json(await stats(env));
-  if (G && p === '/digests') return json({ anchor: await anchorLinks(env), digests: await digests(env, Number(q.limit) || 48), rule: 'root = sha256(record hashes of the hour, ordered by time then id, joined by newline); digest = sha256(prev + ":" + hour + ":" + count + ":" + root)' });
+  if (G && p === '/digests') return json({ storage: 'off-chain, public', digests: await digests(env, Number(q.limit) || 48), rule: 'root = sha256(record hashes of the hour, ordered by time then id, joined by newline); digest = sha256(prev + ":" + hour + ":" + count + ":" + root)' });
   if (G && (m = p.match(/^\/digests\/(\d+)$/))) return json(await digestFor(env, Number(m[1])));
   if (G && (m = p.match(/^\/records\/([A-Za-z0-9_]+)$/))) { const r = await getRecord(env, m[1]); return r ? json(r) : json({ error: 'record not found' }, 404); }
   if (P && (m = p.match(/^\/records\/([A-Za-z0-9_]+)\/submitted$/))) return json(await submitted(env, m[1], body?.tx_hash));
@@ -55,19 +53,12 @@ export async function handleApi(req, env, url, origin) {
   return json({ error: 'not found', see: origin + '/api/v1/openapi.json' }, 404);
 }
 
-async function anchorLinks(env) {
-  const c = anchorConfig(env);
-  if (!c) return null;
-  const last = await env.DB.prepare('SELECT MAX(hour) AS h FROM digests WHERE anchor_ok = 1').first().catch(() => null);
-  return { chain: c.chain.key, chain_name: c.chain.name, contract: c.address, contract_url: c.chain.explorer + '/address/' + c.address, tx_url: c.chain.explorer + '/tx/', last_anchored_hour: last?.h || null };
-}
-
 export function config(origin, env = {}) {
   const x = x402Config(env);
   return {
     version: VERSION,
     chains: CHAIN_LIST.map(c => ({ key: c.key, id: c.id, name: c.name, native: c.native, explorer: c.explorer, trace: c.trace.length > 0 })),
-    features: { mcp: true, rest: true, simulate: true, explain: true, risk_check: true, signing_links: true, agent_safe: true, onchain_agent_limits: true, public_record: true, hourly_digest: true, chain_crosscheck: true, holder_tier: !!burnsConfig(env) && Number(env.TIER_MIN) > 0, onchain_anchor: !!anchorConfig(env), onchain_anchor_auto: !!(anchorConfig(env) && anchorConfig(env).key), x402_pay_per_call: !!x, token_payment_discount: !!(x && x.token), burn_page: !!burnsConfig(env), holder_fee_share: false, swaps: false, private_sends: false, copy_trading: false },
+    features: { mcp: true, rest: true, simulate: true, explain: true, risk_check: true, signing_links: true, agent_safe: true, onchain_agent_limits: true, public_record: true, hourly_digest: true, chain_crosscheck: true, holder_tier: !!burnsConfig(env) && Number(env.TIER_MIN) > 0, digests_onchain: false, x402_pay_per_call: !!x, token_payment_discount: !!(x && x.token), burn_page: !!burnsConfig(env), holder_fee_share: false, swaps: false, private_sends: false, copy_trading: false },
     limits: { requests_per_minute: 60, holder_requests_per_minute: 300, signing_link_minutes: 30 },
     token: burnsConfig(env) ? { address: burnsConfig(env).token, chain: burnsConfig(env).chain.key, tier_min: Number(env.TIER_MIN) > 0 ? env.TIER_MIN : null } : null,
     safe: SAFE, mcp: origin + '/mcp',
