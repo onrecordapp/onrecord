@@ -46,8 +46,9 @@ export async function addWatch(env, chatId, safe, chainKey, limit) {
   for (const { c, s } of safes) {
     if (have.some(w => w.chain === c.key && w.safe === safe)) { lines.push(`Already watching on ${esc(c.name)}.`); continue; }
     if (have.length + added >= limit) { lines.push(`Limit of ${limit} watched Safes reached. Remove one with /unwatch.`); break; }
+    const others = await env.DB.prepare('SELECT COUNT(*) n FROM tg_watch WHERE chain = ?').bind(c.key).first();
+    if (!(await metaGet(env, 'tgw:cur:' + c.key)) || !(others && others.n)) await metaSet(env, 'tgw:cur:' + c.key, String(Number(hexToBig(await rpc(c, 'eth_blockNumber', [])))));
     await env.DB.prepare('INSERT OR IGNORE INTO tg_watch (chat_id, chain, safe, created) VALUES (?, ?, ?, ?)').bind(String(chatId), c.key, safe, Math.floor(Date.now() / 1000)).run();
-    if (!(await metaGet(env, 'tgw:cur:' + c.key))) await metaSet(env, 'tgw:cur:' + c.key, String(Number(hexToBig(await rpc(c, 'eth_blockNumber', [])))));
     added++;
     lines.push(`Watching on ${esc(c.name)}. ${s.module_enabled ? await summary(c, safe) : 'The AllowanceModule is not on yet, so no agent can spend from it. You will get a message when it is turned on.'}`);
   }
@@ -56,8 +57,9 @@ export async function addWatch(env, chatId, safe, chainKey, limit) {
 
 async function summary(chain, safe) {
   try {
-    const a = await allowanceInfo(chain, safe);
-    if (!a.delegates || !a.delegates.length) return 'No agent added yet.';
+    let a = await allowanceInfo(chain, safe);
+    if (!a.delegates || !a.delegates.length) a = await allowanceInfo(chain, safe); // one retry: a failed read also looks empty
+    if (!a.delegates || !a.delegates.length) return 'No agent found on the module right now.';
     const parts = [];
     for (const d of a.delegates.slice(0, 5)) for (const r of d.allowances.filter(x => x.limit !== '0').slice(0, 3)) parts.push(`agent ${short(d.agent)}: ${r.left} of ${r.limit} ${r.symbol} left`);
     return parts.length ? 'Now: ' + esc(parts.join('; ')) + '.' : 'Agents have no allowance set.';
