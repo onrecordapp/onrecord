@@ -1,7 +1,7 @@
 <main id="top">
 <section class="wrap hero">
   <div>
-    <p class="eyebrow">MCP gateway for AI agents · five chains</p>
+    <p class="eyebrow">MCP gateway for AI agents · six chains</p>
     <h1>Give your AI the chain.<br><span>Keep every move on record.</span></h1>
     <p class="lede">One MCP URL. Your AI reads the chain, every transaction it prepares is simulated and checked, and each one leaves a record. You sign. We never hold keys.</p>
     <div class="mcp"><code class="js-mcp">https://onrecordapp.xyz/mcp</code><button class="btn sm js-copy js-mcp-copy" data-copy="https://onrecordapp.xyz/mcp">Copy</button></div>
@@ -16,6 +16,7 @@
   <div data-chain="ethereum"><b>Ethereum</b><span>1</span><span class="blk">block …</span></div>
   <div data-chain="base"><b>Base</b><span>8453</span><span class="blk">block …</span></div>
   <div data-chain="arbitrum"><b>Arbitrum</b><span>42161</span><span class="blk">block …</span></div>
+  <div data-chain="robinhood"><b>Robinhood</b><span>4663</span><span class="blk">block …</span></div>
 </div></div>
 
 <section class="s wrap" id="demo">
@@ -72,7 +73,7 @@
     <details><summary>Do you hold my keys or funds?</summary><p>No. Onrecord reads the chain and prepares transactions. You sign in your own wallet. An agent can only spend the allowance you set on your Safe.</p></details>
     <details><summary>What is on the record?</summary><p>The chain, the target, a hash of the request, the verdict with its rule ids and, once signed, the transaction hash checked against what was prepared. Every hour the record hashes are rolled into a chained digest you can recompute on the Verify page.</p></details>
     <details><summary>Where are agent limits enforced?</summary><p>On chain. The agent is not a Safe owner; it is a delegate of the canonical Safe AllowanceModule with an allowance per token that resets on a timer. The module reverts anything above it, and any other call needs your signature.</p></details>
-    <details><summary>Which chains?</summary><p>HyperEVM, Elysium, Ethereum, Base and Arbitrum. Call traces with asset changes are available on all but Elysium, where the public RPC does not serve them yet.</p></details>
+    <details><summary>Which chains?</summary><p>HyperEVM, Elysium, Robinhood Chain, Ethereum, Base and Arbitrum. Agent wallets with on-chain limits work on all six. Call traces with asset changes are available on all but Elysium, where the public RPC does not serve them yet.</p></details>
     <details><summary>Is a pass a guarantee?</summary><p>No. It means the simulation ran on the latest block and none of the rules fired. State can change before you sign, and we do not audit contracts.</p></details>
   </div>
 </section>

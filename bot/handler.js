@@ -18,7 +18,7 @@ const HELP = [
   '<code>/watch 0xSafe…</code> sends a message when an agent spends from the Safe allowance, uses up its limit, or when an agent or a limit is added, changed or removed.',
   '<code>/unwatch 0xSafe…</code> stops it. /list shows your Safes.',
   '',
-  'Chains: Elysium, HyperEVM, Ethereum, Base, Arbitrum.',
+  'Chains: Elysium, Robinhood Chain, HyperEVM, Ethereum, Base, Arbitrum.',
   'The bot never asks for keys or seed phrases and never signs. A pass is a hint, not a guarantee.',
 ].join('\n');
 

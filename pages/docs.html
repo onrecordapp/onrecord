@@ -5,7 +5,7 @@
     <div class="doc">
       <h2 id="quick">Quickstart</h2>
       <p>Add <code class="js-mcp">https://onrecordapp.xyz/mcp</code> as a remote MCP server in your client. No key and no sign-up. Then ask your AI, for example: <code>check this approval before I sign it</code> or <code>what is the USDC balance of 0x… on Base</code>. Guides per client are on <a href="/developers">Developers</a>.</p>
-      <p>Chains: <code>hyperevm</code> (999), <code>elysium</code> (99901), <code>ethereum</code> (1), <code>base</code> (8453), <code>arbitrum</code> (42161). Amounts are decimal strings in native units, like <code>"0.25"</code>.</p>
+      <p>Chains: <code>hyperevm</code> (999), <code>elysium</code> (99901), <code>ethereum</code> (1), <code>base</code> (8453), <code>arbitrum</code> (42161), <code>robinhood</code> (4663, Robinhood Chain). Amounts are decimal strings in native units, like <code>"0.25"</code>.</p>
 
       <h2 id="flow">The flow</h2>
       <p>1. Your AI calls <code>prepare_tx</code> or <code>risk_check</code>. 2. Onrecord runs the call with <code>eth_call</code> and <code>eth_estimateGas</code> on the latest block, and a call trace with logs where the RPC serves <code>debug_traceCall</code>. 3. The calldata is decoded and explained in one sentence, without AI. 4. The risk layers run and the worst level wins. 5. A record is written. 6. If the verdict is not block, a signing link is returned. 7. You open it, see a fresh simulation, and sign in your own wallet. 8. The page reports the transaction hash back and the record shows whether it matches what was prepared.</p>

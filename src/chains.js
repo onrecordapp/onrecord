@@ -69,6 +69,23 @@ export const CHAINS = {
       ['0xFF970A61A04b1cA14834A43f5dE4533eBDDB5CC8', 'USDC.e', 6],
     ],
   },
+  robinhood: {
+    key: 'robinhood', id: 4663, name: 'Robinhood Chain', native: 'ETH', decimals: 18, blockTime: 0.1,
+    rpcs: ['https://rpc.mainnet.chain.robinhood.com', 'https://robinhood.drpc.org', 'https://robinhood-rpc.publicnode.com'],
+    trace: ['https://robinhood.drpc.org'],
+    archive: ['https://robinhood.drpc.org'],
+    explorer: 'https://robinhoodchain.blockscout.com',
+    explorerApi: 'https://robinhoodchain.blockscout.com/api',
+    wrapped: '0x0Bd7D308f8E1639FAb988df18A8011f41EAcAD73',
+    tokens: [
+      ['0x0Bd7D308f8E1639FAb988df18A8011f41EAcAD73', 'WETH', 18],
+      ['0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168', 'USDG', 6],
+      ['0xCEC185eB182c47d1bA1EFc84e6959e18cd620Be4', 'cbBTC', 8],
+      ['0x5d3a1Ff2b6BAb83b63cd9AD0787074081a52ef34', 'USDe', 18],
+      ['0xF177d86a28b520e3E396E4F3B96cd8e72D7dabd8', 'UNI', 18],
+      ['0x492641F648a4986844848E0beFE66D14817bCE34', 'LINK', 18],
+    ],
+  },
   elysium: {
     key: 'elysium', id: 99901, name: 'Elysium', native: 'HYPE', decimals: 18, blockTime: 1,
     rpcs: ['https://rpc.elysium.kinetiq.xyz', 'https://rpc.montramarkets.xyz'],
@@ -82,7 +99,7 @@ export const CHAINS = {
 };
 
 export const CHAIN_LIST = Object.values(CHAINS);
-const ALIASES = { hyperliquid: 'hyperevm', hype: 'hyperevm', eth: 'ethereum', mainnet: 'ethereum', arb: 'arbitrum', arbitrum_one: 'arbitrum', montra: 'elysium' };
+const ALIASES = { hyperliquid: 'hyperevm', hype: 'hyperevm', eth: 'ethereum', mainnet: 'ethereum', arb: 'arbitrum', arbitrum_one: 'arbitrum', montra: 'elysium', rh: 'robinhood', hood: 'robinhood', robinhood_chain: 'robinhood', robinhoodchain: 'robinhood' };
 
 export function getChain(v) {
   if (v === undefined || v === null || v === '') throw new UserError('chain is required: ' + CHAIN_LIST.map(c => c.key).join(', '));

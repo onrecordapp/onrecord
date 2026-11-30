@@ -8,9 +8,9 @@ import { fmtUnits } from '../src/util.js';
 import { esc, short, link } from './tg.js';
 
 const ORDER = { pass: 0, info: 0, warn: 1, block: 2 };
-const PREFER = ['elysium', 'hyperevm', 'base', 'arbitrum', 'ethereum'];
+const PREFER = ['elysium', 'robinhood', 'hyperevm', 'base', 'arbitrum', 'ethereum'];
 const HOSTS = Object.fromEntries(CHAIN_LIST.map(c => [new URL(c.explorer).hostname, c.key]));
-const WORDS = { elysium: 'elysium', montra: 'elysium', '99901': 'elysium', hyperevm: 'hyperevm', hyperliquid: 'hyperevm', hype: 'hyperevm', '999': 'hyperevm', ethereum: 'ethereum', eth: 'ethereum', mainnet: 'ethereum', '1': 'ethereum', base: 'base', '8453': 'base', arbitrum: 'arbitrum', arb: 'arbitrum', '42161': 'arbitrum' };
+const WORDS = { elysium: 'elysium', montra: 'elysium', '99901': 'elysium', hyperevm: 'hyperevm', hyperliquid: 'hyperevm', hype: 'hyperevm', '999': 'hyperevm', ethereum: 'ethereum', eth: 'ethereum', mainnet: 'ethereum', '1': 'ethereum', base: 'base', '8453': 'base', arbitrum: 'arbitrum', arb: 'arbitrum', '42161': 'arbitrum', robinhood: 'robinhood', rh: 'robinhood', hood: 'robinhood', '4663': 'robinhood' };
 
 // pull a tx hash or address and an optional chain out of free text or an explorer link
 export function parseInput(text) {
@@ -49,7 +49,7 @@ async function findAddress(address, chainKey) {
 
 export async function runCheck(env, text, origin) {
   const p = parseInput(text);
-  if (!p.hash && !p.address) return { text: 'Send an address, a contract or a transaction hash, for example:\n<code>/check 0x… elysium</code>\nChain is optional: Elysium, HyperEVM, Ethereum, Base or Arbitrum.' };
+  if (!p.hash && !p.address) return { text: 'Send an address, a contract or a transaction hash, for example:\n<code>/check 0x… elysium</code>\nChain is optional: Elysium, Robinhood, HyperEVM, Ethereum, Base or Arbitrum.' };
   return p.hash ? checkTx(env, p, origin) : checkAddress(env, p, origin);
 }
 

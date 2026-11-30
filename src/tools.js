@@ -10,7 +10,7 @@ import { agentWalletPlan, allowanceInfo, allowanceTransfer } from './allowance.j
 import { getRecord } from './db.js';
 
 export const VERSION = '0.1.0';
-const chainProp = { type: 'string', enum: CHAIN_LIST.map(c => c.key), description: 'hyperevm (999), ethereum (1), base (8453), arbitrum (42161) or elysium (99901)' };
+const chainProp = { type: 'string', enum: CHAIN_LIST.map(c => c.key), description: 'hyperevm (999), ethereum (1), base (8453), arbitrum (42161), robinhood (4663) or elysium (99901)' };
 const addr = d => ({ type: 'string', pattern: '^0x[0-9a-fA-F]{40}$', description: d });
 const txProps = {
   chain: chainProp,
@@ -51,7 +51,7 @@ export function toolsFor(env) { return env && env.X402_PAY_TO ? [...TOOLS, ...PR
 export function about(origin) {
   return {
     name: 'Onrecord', version: VERSION,
-    what: 'One MCP URL that gives an AI read access to five EVM chains, simulates and explains every transaction it prepares, runs a risk check with one verdict, and leaves a public record. The user signs in their own wallet.',
+    what: 'One MCP URL that gives an AI read access to six EVM chains, simulates and explains every transaction it prepares, runs a risk check with one verdict, and leaves a public record. The user signs in their own wallet.',
     chains: CHAIN_LIST.map(c => ({ key: c.key, id: c.id, name: c.name, native: c.native, trace: c.trace.length > 0 })),
     keys: 'Onrecord never holds or asks for private keys or seed phrases and never signs.',
     limits: [

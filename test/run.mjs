@@ -20,6 +20,7 @@ const CH = {
   base: { addr: '0x4200000000000000000000000000000000000006', rpc: 'https://mainnet.base.org' },
   arbitrum: { addr: '0x82aF49447D8a07e3bd95BD0d56f35241523fBab1', rpc: 'https://arb1.arbitrum.io/rpc' },
   elysium: { addr: '0x4e1DCf7AD4e460CfD30791CCC4F9c8a4f820ec67', rpc: 'https://rpc.elysium.kinetiq.xyz' },
+  robinhood: { addr: '0x0Bd7D308f8E1639FAb988df18A8011f41EAcAD73', rpc: 'https://rpc.mainnet.chain.robinhood.com' },
 };
 
 const init = await mcp('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'test', version: '1' } });
@@ -41,7 +42,7 @@ for (const [k, c] of Object.entries(CH)) {
   const t = await tool('get_tokens', { chain: k, address: c.addr }); ok(`get_tokens ${k}`, !t.isError, (t.structuredContent?.tokens || []).length + ' tokens');
   const bn = await rpcDirect(c.rpc, 'eth_blockNumber', []);
   let hash = null;
-  for (let i = 1; i < 30 && !hash; i++) { const blk = await rpcDirect(c.rpc, 'eth_getBlockByNumber', ['0x' + (BigInt(bn) - BigInt(i)).toString(16), false]); hash = blk?.transactions?.[0] || null; }
+  for (let i = k === 'robinhood' ? 50 : 1; i < 80 && !hash; i++) { const blk = await rpcDirect(c.rpc, 'eth_getBlockByNumber', ['0x' + (BigInt(bn) - BigInt(i)).toString(16), false]); hash = blk?.transactions?.[0] || null; }
   if (hash) { const tx = await tool('get_tx', { chain: k, hash }); ok(`get_tx ${k}`, !tx.isError && tx.structuredContent.found, tx.structuredContent?.status); }
   else ok(`get_tx ${k}`, false, 'no recent tx found');
   const sim = await tool('simulate_tx', { chain: k, to: '0x000000000000000000000000000000000000dEaD', value: '0.001' }); ok(`simulate_tx ${k}`, !sim.isError && sim.structuredContent.simulation.ok, 'trace=' + sim.structuredContent?.simulation?.trace);

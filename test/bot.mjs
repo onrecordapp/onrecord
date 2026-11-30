@@ -94,7 +94,7 @@ const TXH = '0x' + 'ab'.repeat(32);
   let x = await run('/start');
   ok('/start replies', x.out.length === 1 && /PASS, WARN or BLOCK/.test(x.out[0].text));
   x = await run('/help');
-  ok('/help lists watch and chains', /\/watch/.test(x.out[0].text) && /Elysium, HyperEVM, Ethereum, Base, Arbitrum/.test(x.out[0].text));
+  ok('/help lists watch and chains', /\/watch/.test(x.out[0].text) && /Elysium, Robinhood Chain, HyperEVM, Ethereum, Base, Arbitrum/.test(x.out[0].text));
   x = await run('hello');
   ok('plain text -> start hint', /\/help/.test(x.out[0].text));
   x = await run('hello', { id: -100, type: 'supergroup' });
@@ -107,6 +107,8 @@ const TXH = '0x' + 'ab'.repeat(32);
   // live checks on public RPCs
   x = await run('0x5555555555555555555555555555555555555555 hyperevm');
   ok('check known token on HyperEVM (pass/warn, not block)', ['pass', 'warn'].includes(x.r.verdict) && /HyperEVM/.test(x.out[0].text) && /Token WHYPE/.test(x.out[0].text), x.out[0] && x.out[0].text);
+  x = await run('0x0Bd7D308f8E1639FAb988df18A8011f41EAcAD73 robinhood');
+  ok('check WETH on Robinhood Chain', ['pass', 'warn'].includes(x.r.verdict) && /Robinhood Chain/.test(x.out[0].text) && /WETH/.test(x.out[0].text), x.out[0] && x.out[0].text);
   x = await run('/check 0x000000000000000000000000000000000000dEaD');
   ok('check wallet address -> answered with explorer link', /Wallet/.test(x.out[0].text) && /Explorer/.test(x.out[0].text) && x.r.verdict, x.out[0] && x.out[0].text);
   const rec = DB.raw.prepare("SELECT COUNT(*) n FROM records WHERE source = 'telegram'").get().n;

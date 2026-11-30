@@ -2,7 +2,7 @@ import sys, json, asyncio
 from playwright.async_api import async_playwright
 import os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from preview import preview_cookies
 B = sys.argv[1].rstrip('/'); OUT = sys.argv[2]
-PAGES = sys.argv[3:] + ['/', '/record', '/verify', '/wallets', '/developers', '/docs', '/token', '/burns', '/transparency', '/terms', '/sign/', '/nope-404']
+PAGES = sys.argv[3:] + ['/', '/record', '/verify', '/wallets', '/developers', '/docs', '/token', '/burns', '/transparency', '/roadmap', '/terms', '/sign/', '/nope-404']
 async def main():
     res = {}
     async with async_playwright() as p:

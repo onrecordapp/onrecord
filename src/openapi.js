@@ -11,7 +11,7 @@ const post = (summary, requestBody = txBody) => ({ post: { summary, requestBody,
 export function openapi(origin) {
   return {
     openapi: '3.1.0',
-    info: { title: 'Onrecord API', version: VERSION, description: 'Read five EVM chains, simulate, explain and risk-check transactions, prepare signing links, plan agent Safes and read the public record. No key needed. The same tools are served over MCP at /mcp.' },
+    info: { title: 'Onrecord API', version: VERSION, description: 'Read six EVM chains, simulate, explain and risk-check transactions, prepare signing links, plan agent Safes and read the public record. No key needed. The same tools are served over MCP at /mcp.' },
     servers: [{ url: origin + '/api/v1' }],
     paths: {
       '/health': get('Live block height of every chain'),

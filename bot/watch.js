@@ -22,8 +22,8 @@ export const AM_TOPICS = AM_EVENTS.map(e => toEventSelector(e));
 // Safe 1.4.1 indexes the module, Safe 1.3.0 does not: both topics are the same, decode by hand
 export const MODULE_TOPICS = { enabled: toEventSelector('event EnabledModule(address module)'), disabled: toEventSelector('event DisabledModule(address module)') };
 
-const PREFER = ['elysium', 'hyperevm', 'base', 'arbitrum', 'ethereum'];
-const RANGE = { elysium: 600, hyperevm: 600, base: 300, arbitrum: 2400, ethereum: 50 };
+const PREFER = ['elysium', 'robinhood', 'hyperevm', 'base', 'arbitrum', 'ethereum'];
+const RANGE = { elysium: 600, hyperevm: 600, base: 300, arbitrum: 2400, robinhood: 6000, ethereum: 50 };
 const MAX_LAG = 20; // ranges; further behind than this, skip ahead and say so in the log
 const pad = a => '0x' + a.slice(2).toLowerCase().padStart(64, '0');
 

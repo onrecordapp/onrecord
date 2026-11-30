@@ -87,7 +87,7 @@ async def main():
         await pg.goto(B + '/developers', wait_until='networkidle'); await pg.wait_for_timeout(2000)
         tg = await pg.locator('#toolgrid > div').count(); want = len((await (await pg.request.get(B + '/api/v1/tools')).json())['tools']); ok('tools list', tg == want and tg >= 15, f'{tg}/{want}')
         x4 = await txt(pg, '#x4-kv'); ok('developers x402 terms', 'per call' in x4 or 'not enabled' in x4, x4[:120])
-        st = await pg.locator('#status-rows tr').count(); ok('chain status', st == 5, st)
+        st = await pg.locator('#status-rows tr').count(); ok('chain status', st == 6, st)
         await pg.click('#t-go'); await pg.wait_for_selector('#t-out .verdict', timeout=60000)
         ok('playground risk', True, await txt(pg, '#t-out .verdict'))
         await pg.click('#t-prep'); await pg.wait_for_selector('#t-out .note.okk a', timeout=60000)
@@ -120,7 +120,7 @@ async def main():
         # transparency
         await pg.goto(B + '/transparency', wait_until='networkidle'); await pg.wait_for_timeout(1500)
         await pg.click('#tr-check'); await pg.wait_for_timeout(10000)
-        oks = await pg.locator('#tr-out b[data-v=pass]').count(); ok('factory on 5 chains', oks == 5, oks)
+        oks = await pg.locator('#tr-out b[data-v=pass]').count(); ok('factory on 6 chains', oks == 6, oks)
         r = await pg.request.get(B + '/contracts/OnrecordAnchor.sol'); ok('no contract source page', r.status == 404, r.status)
         tb = (await pg.locator('main').inner_text()).lower(); ok('transparency: no anchor wording', 'anchor' not in tb and 'off-chain' in tb)
         # mobile menu

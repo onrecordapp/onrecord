@@ -8,11 +8,12 @@ const EXPLORER = {
   ethereum: n => `https://eth.blockscout.com/api/v2/blocks/${n}`,
   base: n => `https://base.blockscout.com/api/v2/blocks/${n}`,
   arbitrum: n => `https://arbitrum.blockscout.com/api/v2/blocks/${n}`,
+  robinhood: n => `https://robinhoodchain.blockscout.com/api/v2/blocks/${n}`,
   elysium: n => `https://elysium.kinetiq.xyz/api?module=proxy&action=eth_getBlockByNumber&tag=0x${n.toString(16)}&boolean=false`,
 };
 
 // read a block about five minutes old so explorers have indexed it
-const DEPTH = { ethereum: 25, base: 150, arbitrum: 1200, hyperevm: 300, elysium: 100 };
+const DEPTH = { ethereum: 25, base: 150, arbitrum: 1200, robinhood: 3000, hyperevm: 300, elysium: 100 };
 
 function host(u) { try { return new URL(u).hostname; } catch { return u; } }
 function root(h) { return h.split('.').slice(-2).join('.'); }
@@ -54,7 +55,7 @@ async function checkChain(c) {
   if (A && Bp) {
     out.checks.push({ what: 'Safe factory code hash', block: n, a: A.code, b: Bp.code, explorer: null, sources: [A.code, Bp.code].filter(Boolean).length, match: A.code && Bp.code ? A.code === Bp.code : null, explorer_used: false });
     out.head = { a: A.h, b: Bp.h, delta: Math.abs(A.h - Bp.h) };
-    out.checks.push({ what: 'head distance (blocks)', a: A.h, b: Bp.h, match: out.head.delta <= (c.key === 'arbitrum' ? 200 : 20), explorer_used: false });
+    out.checks.push({ what: 'head distance (blocks)', a: A.h, b: Bp.h, match: out.head.delta <= (c.key === 'arbitrum' ? 200 : c.key === 'robinhood' ? 600 : 20), explorer_used: false });
   } else if (A) out.note = 'only one RPC provider answered; checked against the explorer';
   if (out.checks[0].sources < 2) { out.status = 'unavailable'; out.note = 'fewer than two sources answered'; return out; }
   out.status = out.checks.some(x => x.match === false) ? 'mismatch' : 'match';

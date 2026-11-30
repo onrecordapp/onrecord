@@ -86,7 +86,7 @@ if (c.features.holder_tier && process.env.TIER_KEY_FILE) {
 // cross-check
 {
   const [, x] = await get('/api/v1/crosscheck');
-  ok('crosscheck covers 5 chains', x.chains.length === 5, x.chains.map(c => c.chain + ':' + c.status).join(' '));
+  ok('crosscheck covers 6 chains', x.chains.length === 6, x.chains.map(c => c.chain + ':' + c.status).join(' '));
   const el = x.chains.find(c => c.chain === 'elysium');
   ok('elysium: RPC + explorer agree', el.status === 'match' && el.checks[0].explorer_used, JSON.stringify(el.sources));
   ok('every chain shows both values', x.chains.filter(c => c.status !== 'unavailable').every(c => c.checks.every(k => k.a !== undefined && k.b !== undefined)));

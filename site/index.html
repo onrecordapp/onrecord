@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#000"><meta name="referrer" content="no-referrer">
-<title>Onrecord: an MCP gateway that lets AI agents use the chain without blind signing</title><meta name="description" content="One MCP URL gives your AI agents HyperEVM, Elysium, Ethereum, Base and Arbitrum. Every transaction is simulated, explained, risk-checked and left on a public record. You sign in your own wallet.">
+<title>Onrecord: an MCP gateway that lets AI agents use the chain without blind signing</title><meta name="description" content="One MCP URL gives your AI agents HyperEVM, Elysium, Robinhood Chain, Ethereum, Base and Arbitrum. Every transaction is simulated, explained, risk-checked and left on a public record. You sign in your own wallet.">
 <link rel="canonical" href="https://onrecordapp.xyz/"><link rel="icon" href="/img/favicon.png" type="image/png"><link rel="apple-touch-icon" href="/img/icon-180.png">
-<meta property="og:type" content="website"><meta property="og:site_name" content="Onrecord"><meta property="og:title" content="Onrecord: an MCP gateway that lets AI agents use the chain without blind signing"><meta property="og:description" content="One MCP URL gives your AI agents HyperEVM, Elysium, Ethereum, Base and Arbitrum. Every transaction is simulated, explained, risk-checked and left on a public record. You sign in your own wallet."><meta property="og:url" content="https://onrecordapp.xyz/"><meta property="og:image" content="https://onrecordapp.xyz/img/og.jpg">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Onrecord"><meta property="og:title" content="Onrecord: an MCP gateway that lets AI agents use the chain without blind signing"><meta property="og:description" content="One MCP URL gives your AI agents HyperEVM, Elysium, Robinhood Chain, Ethereum, Base and Arbitrum. Every transaction is simulated, explained, risk-checked and left on a public record. You sign in your own wallet."><meta property="og:url" content="https://onrecordapp.xyz/"><meta property="og:image" content="https://onrecordapp.xyz/img/og.jpg">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content="@onrecordapp"><meta name="twitter:image" content="https://onrecordapp.xyz/img/og.jpg">
 <link rel="preload" href="/fonts/geist.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/css/site.css?v=5">
 </head><body data-page="home">
@@ -10,11 +10,11 @@
   <nav class="links"><a href="/record">Record</a><a href="/wallets">Wallets</a><a href="/developers">Developers</a><a href="/docs">Docs</a></nav>
   <div class="row"><button class="btn sm js-copy js-mcp-copy" data-copy="https://onrecordapp.xyz/mcp">Copy MCP URL</button><button class="menu-btn" id="menu-btn" aria-expanded="false">Menu</button></div>
 </div></header>
-<nav class="mnav" id="mnav"><a href="/">Home</a><a href="/record">Record</a><a href="/wallets">Wallets</a><a href="/developers">Developers</a><a href="/docs">Docs</a><a href="/verify">Verify</a><a href="/token">Token</a><a href="/transparency">Transparency</a></nav>
+<nav class="mnav" id="mnav"><a href="/">Home</a><a href="/record">Record</a><a href="/wallets">Wallets</a><a href="/developers">Developers</a><a href="/docs">Docs</a><a href="/verify">Verify</a><a href="/token">Token</a><a href="/transparency">Transparency</a><a href="/roadmap">Roadmap</a></nav>
 <main id="top">
 <section class="wrap hero">
   <div>
-    <p class="eyebrow">MCP gateway for AI agents · five chains</p>
+    <p class="eyebrow">MCP gateway for AI agents · six chains</p>
     <h1>Give your AI the chain.<br><span>Keep every move on record.</span></h1>
     <p class="lede">One MCP URL. Your AI reads the chain, every transaction it prepares is simulated and checked, and each one leaves a record. You sign. We never hold keys.</p>
     <div class="mcp"><code class="js-mcp">https://onrecordapp.xyz/mcp</code><button class="btn sm js-copy js-mcp-copy" data-copy="https://onrecordapp.xyz/mcp">Copy</button></div>
@@ -29,6 +29,7 @@
   <div data-chain="ethereum"><b>Ethereum</b><span>1</span><span class="blk">block …</span></div>
   <div data-chain="base"><b>Base</b><span>8453</span><span class="blk">block …</span></div>
   <div data-chain="arbitrum"><b>Arbitrum</b><span>42161</span><span class="blk">block …</span></div>
+  <div data-chain="robinhood"><b>Robinhood</b><span>4663</span><span class="blk">block …</span></div>
 </div></div>
 
 <section class="s wrap" id="demo">
@@ -85,12 +86,12 @@
     <details><summary>Do you hold my keys or funds?</summary><p>No. Onrecord reads the chain and prepares transactions. You sign in your own wallet. An agent can only spend the allowance you set on your Safe.</p></details>
     <details><summary>What is on the record?</summary><p>The chain, the target, a hash of the request, the verdict with its rule ids and, once signed, the transaction hash checked against what was prepared. Every hour the record hashes are rolled into a chained digest you can recompute on the Verify page.</p></details>
     <details><summary>Where are agent limits enforced?</summary><p>On chain. The agent is not a Safe owner; it is a delegate of the canonical Safe AllowanceModule with an allowance per token that resets on a timer. The module reverts anything above it, and any other call needs your signature.</p></details>
-    <details><summary>Which chains?</summary><p>HyperEVM, Elysium, Ethereum, Base and Arbitrum. Call traces with asset changes are available on all but Elysium, where the public RPC does not serve them yet.</p></details>
+    <details><summary>Which chains?</summary><p>HyperEVM, Elysium, Robinhood Chain, Ethereum, Base and Arbitrum. Agent wallets with on-chain limits work on all six. Call traces with asset changes are available on all but Elysium, where the public RPC does not serve them yet.</p></details>
     <details><summary>Is a pass a guarantee?</summary><p>No. It means the simulation ran on the latest block and none of the rules fired. State can change before you sign, and we do not audit contracts.</p></details>
   </div>
 </section>
 </main>
 
-<footer><div class="wrap"><a class="brand" href="/"><span class="mark"><i></i></span>onrecord</a><nav><a href="/docs">Docs</a><a href="/developers">Developers</a><a href="/record">Record</a><a href="/verify">Verify</a><a href="/token">Token</a><a href="/burns">Burns</a><a href="/transparency">Transparency</a><a href="/terms">Terms</a><a href="https://x.com/onrecordapp" rel="noopener" target="_blank">X</a><a href="https://t.me/onrecordapp_bot" rel="noopener" target="_blank">Telegram</a><a href="https://github.com/onrecordapp/onrecord" rel="noopener" target="_blank">GitHub</a></nav></div></footer>
+<footer><div class="wrap"><a class="brand" href="/"><span class="mark"><i></i></span>onrecord</a><nav><a href="/docs">Docs</a><a href="/developers">Developers</a><a href="/record">Record</a><a href="/verify">Verify</a><a href="/token">Token</a><a href="/burns">Burns</a><a href="/transparency">Transparency</a><a href="/roadmap">Roadmap</a><a href="/terms">Terms</a><a href="https://x.com/onrecordapp" rel="noopener" target="_blank">X</a><a href="https://t.me/onrecordapp_bot" rel="noopener" target="_blank">Telegram</a><a href="https://github.com/onrecordapp/onrecord" rel="noopener" target="_blank">GitHub</a></nav></div></footer>
 <div class="toast" id="toast">Copied</div>
 <script src="/js/app.js?v=7" defer></script></body></html>

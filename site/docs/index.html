@@ -10,7 +10,7 @@
   <nav class="links"><a href="/record">Record</a><a href="/wallets">Wallets</a><a href="/developers">Developers</a><a href="/docs" class=on>Docs</a></nav>
   <div class="row"><button class="btn sm js-copy js-mcp-copy" data-copy="https://onrecordapp.xyz/mcp">Copy MCP URL</button><button class="menu-btn" id="menu-btn" aria-expanded="false">Menu</button></div>
 </div></header>
-<nav class="mnav" id="mnav"><a href="/">Home</a><a href="/record">Record</a><a href="/wallets">Wallets</a><a href="/developers">Developers</a><a href="/docs">Docs</a><a href="/verify">Verify</a><a href="/token">Token</a><a href="/transparency">Transparency</a></nav>
+<nav class="mnav" id="mnav"><a href="/">Home</a><a href="/record">Record</a><a href="/wallets">Wallets</a><a href="/developers">Developers</a><a href="/docs">Docs</a><a href="/verify">Verify</a><a href="/token">Token</a><a href="/transparency">Transparency</a><a href="/roadmap">Roadmap</a></nav>
 <main class="wrap page">
   <div class="page-head"><p class="num">Docs</p><h1>How Onrecord works.</h1><p>Everything the gateway does, every rule it applies and every limit it has.</p></div>
   <div class="doc-wrap">
@@ -18,7 +18,7 @@
     <div class="doc">
       <h2 id="quick">Quickstart</h2>
       <p>Add <code class="js-mcp">https://onrecordapp.xyz/mcp</code> as a remote MCP server in your client. No key and no sign-up. Then ask your AI, for example: <code>check this approval before I sign it</code> or <code>what is the USDC balance of 0x… on Base</code>. Guides per client are on <a href="/developers">Developers</a>.</p>
-      <p>Chains: <code>hyperevm</code> (999), <code>elysium</code> (99901), <code>ethereum</code> (1), <code>base</code> (8453), <code>arbitrum</code> (42161). Amounts are decimal strings in native units, like <code>"0.25"</code>.</p>
+      <p>Chains: <code>hyperevm</code> (999), <code>elysium</code> (99901), <code>ethereum</code> (1), <code>base</code> (8453), <code>arbitrum</code> (42161), <code>robinhood</code> (4663, Robinhood Chain). Amounts are decimal strings in native units, like <code>"0.25"</code>.</p>
 
       <h2 id="flow">The flow</h2>
       <p>1. Your AI calls <code>prepare_tx</code> or <code>risk_check</code>. 2. Onrecord runs the call with <code>eth_call</code> and <code>eth_estimateGas</code> on the latest block, and a call trace with logs where the RPC serves <code>debug_traceCall</code>. 3. The calldata is decoded and explained in one sentence, without AI. 4. The risk layers run and the worst level wins. 5. A record is written. 6. If the verdict is not block, a signing link is returned. 7. You open it, see a fresh simulation, and sign in your own wallet. 8. The page reports the transaction hash back and the record shows whether it matches what was prepared.</p>
@@ -105,6 +105,6 @@
   </div>
 </main>
 
-<footer><div class="wrap"><a class="brand" href="/"><span class="mark"><i></i></span>onrecord</a><nav><a href="/docs">Docs</a><a href="/developers">Developers</a><a href="/record">Record</a><a href="/verify">Verify</a><a href="/token">Token</a><a href="/burns">Burns</a><a href="/transparency">Transparency</a><a href="/terms">Terms</a><a href="https://x.com/onrecordapp" rel="noopener" target="_blank">X</a><a href="https://t.me/onrecordapp_bot" rel="noopener" target="_blank">Telegram</a><a href="https://github.com/onrecordapp/onrecord" rel="noopener" target="_blank">GitHub</a></nav></div></footer>
+<footer><div class="wrap"><a class="brand" href="/"><span class="mark"><i></i></span>onrecord</a><nav><a href="/docs">Docs</a><a href="/developers">Developers</a><a href="/record">Record</a><a href="/verify">Verify</a><a href="/token">Token</a><a href="/burns">Burns</a><a href="/transparency">Transparency</a><a href="/roadmap">Roadmap</a><a href="/terms">Terms</a><a href="https://x.com/onrecordapp" rel="noopener" target="_blank">X</a><a href="https://t.me/onrecordapp_bot" rel="noopener" target="_blank">Telegram</a><a href="https://github.com/onrecordapp/onrecord" rel="noopener" target="_blank">GitHub</a></nav></div></footer>
 <div class="toast" id="toast">Copied</div>
 <script src="/js/app.js?v=7" defer></script></body></html>

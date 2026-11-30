@@ -9,6 +9,7 @@ const CHAINS = {
   ethereum: { id: 1, name: 'Ethereum', native: 'ETH', rpc: 'https://ethereum-rpc.publicnode.com', explorer: 'https://etherscan.io' },
   base: { id: 8453, name: 'Base', native: 'ETH', rpc: 'https://mainnet.base.org', explorer: 'https://basescan.org' },
   arbitrum: { id: 42161, name: 'Arbitrum', native: 'ETH', rpc: 'https://arb1.arbitrum.io/rpc', explorer: 'https://arbiscan.io' },
+  robinhood: { id: 4663, name: 'Robinhood Chain', native: 'ETH', rpc: 'https://rpc.mainnet.chain.robinhood.com', explorer: 'https://robinhoodchain.blockscout.com' },
 };
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const short = a => a ? a.slice(0, 6) + '…' + a.slice(-4) : '';

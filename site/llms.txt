@@ -1,6 +1,6 @@
 # Onrecord
 
-> MCP gateway for AI agents. One URL gives an AI read access to HyperEVM, Elysium, Ethereum, Base and Arbitrum, simulates and explains every transaction it prepares, runs a risk check with one verdict (pass, warn, block) and leaves a public record. The user signs in their own wallet. Onrecord never holds keys.
+> MCP gateway for AI agents. One URL gives an AI read access to HyperEVM, Elysium, Robinhood Chain, Ethereum, Base and Arbitrum, simulates and explains every transaction it prepares, runs a risk check with one verdict (pass, warn, block) and leaves a public record. The user signs in their own wallet. Onrecord never holds keys.
 
 - MCP (streamable HTTP, JSON-RPC, no auth): https://onrecordapp.xyz/mcp
 - HTTP API: https://onrecordapp.xyz/api/v1 (OpenAPI: https://onrecordapp.xyz/api/v1/openapi.json)
