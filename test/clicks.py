@@ -19,7 +19,7 @@ MOCK = """
   }};
 })();
 """ % acct.address.lower()
-R = {}; ERR = []
+R = {}; ERR = []; BAD = []
 def ok(k, cond, info=''): R[k] = ('PASS' if cond else 'FAIL') + (' ' + str(info)[:160] if info else '')
 async def txt(pg, sel): return (await pg.text_content(sel) or '').strip()
 async def main():
@@ -32,6 +32,11 @@ async def main():
         def watch(pg):
             pg.on('console', lambda m: ERR.append(pg.url + ' ' + m.text) if m.type == 'error' else None)
             pg.on('pageerror', lambda x: ERR.append(pg.url + ' pageerror ' + str(x)))
+            async def bad(r):
+                if r.status >= 500:
+                    try: BAD.append(f'{r.status} {r.url} ' + (await r.text())[:200])
+                    except Exception: BAD.append(f'{r.status} {r.url}')
+            pg.on('response', lambda r: asyncio.ensure_future(bad(r)))
         pg = await ctx.new_page(); watch(pg)
         # home
         await pg.goto(B + '/', wait_until='networkidle'); await pg.wait_for_timeout(1500)
@@ -141,5 +146,6 @@ async def main():
         R['_external_links'] = ext
         await br.close()
     R['_console_errors'] = ERR
+    R['_server_errors'] = BAD
     print(json.dumps(R, indent=1))
 asyncio.run(main())

@@ -61,7 +61,16 @@ async function checkChain(c) {
   return out;
 }
 
-export function crosscheck() {
+let last = null;
+export async function crosscheck() {
+  try { const r = await fresh(); last = r; return r; }
+  catch (e) {
+    if (last) return last;
+    return { at: Math.floor(Date.now() / 1000), chains: CHAIN_LIST.map(c => ({ chain: c.key, name: c.name, status: 'unavailable', note: 'could not read right now', checks: [] })) };
+  }
+}
+
+function fresh() {
   return memo('crosscheck', 60000, async () => {
     const chains = await Promise.all(CHAIN_LIST.map(c => checkChain(c).catch(e => ({ chain: c.key, name: c.name, status: 'unavailable', note: String(e.message || e).slice(0, 120), checks: [] }))));
     return { at: Math.floor(Date.now() / 1000), rule: 'Each chain is read from two independent RPC providers (and a public explorer where one answers). A block about five minutes old must have the same hash everywhere, and the Safe factory code must hash the same.', chains, all_match: chains.every(c => c.status === 'match') };
