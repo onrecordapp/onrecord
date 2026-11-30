@@ -28,14 +28,15 @@ export default {
     const path = url.pathname;
     // cancelled digest-anchor source may still sit in Pages ASSETS cache for the custom domain
     if (path === '/contracts' || path.startsWith('/contracts/')) {
-      const res = await env.ASSETS.fetch(new Request(new URL('/404.html', url), req));
-      const out = new Response(res.body, { status: 404, headers: res.headers });
-      for (const [k, v] of Object.entries(SEC)) out.headers.set(k, v);
-      if (url.hostname.endsWith('.pages.dev') || env.SITE_LIVE !== '1') out.headers.set('x-robots-tag', 'noindex');
-      out.headers.set('content-type', 'text/html; charset=utf-8');
-      out.headers.set('cache-control', 'no-store');
-      out.headers.delete('etag');
-      return out;
+      const res = await env.ASSETS.fetch(new Request(new URL('/404', url), req));
+      const headers = new Headers(res.headers);
+      headers.delete('location');
+      headers.delete('etag');
+      headers.set('content-type', 'text/html; charset=utf-8');
+      headers.set('cache-control', 'no-store');
+      for (const [k, v] of Object.entries(SEC)) headers.set(k, v);
+      if (url.hostname.endsWith('.pages.dev') || env.SITE_LIVE !== '1') headers.set('x-robots-tag', 'noindex');
+      return new Response(res.body, { status: 404, headers });
     }
     const isApi = path.startsWith('/api/') || path === '/api' || path === '/mcp' || path === '/api/mcp';
     if (isApi) {
