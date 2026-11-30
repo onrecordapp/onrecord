@@ -55,26 +55,9 @@ async function mac(env, id, exp, chainId, ph) { return (await hmac(env.SIGN_SECR
 
 export async function prepare(env, origin, a, source = 'api') {
   const { chain, tx } = await buildTx(a);
-  let policyRules = null, safeCtx = null;
-  if (a.safe) {
-    const safe = needAddress(a.safe, 'safe');
-    const r = await policyCheck(env, chain, safe, tx);
-    policyRules = r.rules; safeCtx = { safe, policy: r.policy };
-    tx.from = safe; // the Safe executes the call
-  }
-  const r = await checkAndRecord(env, chain, tx, { kind: a.safe ? 'prepare_safe_tx' : 'prepare_tx', source, opts: { policyRules } });
+  const r = await checkAndRecord(env, chain, tx, { kind: 'prepare_tx', source });
   const out = { verdict: r.verdict, reason: r.reason, explanation: r.explanation, rules: r.rules, simulation: brief(r.simulation), record: r.record, tx: txOut(chain, tx) };
   if (r.verdict === 'block') { out.sign_url = null; out.note = 'Blocked transactions get no signing link.'; return out; }
-  if (safeCtx) {
-    const nonceHex = await rpc(chain, 'eth_call', [{ to: safeCtx.safe, data: '0xaffed0e0' }, 'latest']);
-    const nonce = hexToBig(nonceHex);
-    const data = encodeFunctionData({ abi: SAFE_ABI, functionName: 'getTransactionHash', args: [tx.to, BigInt(tx.value || 0), tx.data || '0x', 0, 0n, 0n, 0n, ZERO, ZERO, nonce] });
-    const h = await rpc(chain, 'eth_call', [{ to: safeCtx.safe, data }, 'latest']);
-    out.safe_tx = { safe: safeCtx.safe, to: tx.to, value: toHex(tx.value || 0n), data: tx.data || '0x', operation: 0, safeTxGas: '0', baseGas: '0', gasPrice: '0', gasToken: ZERO, refundReceiver: ZERO, nonce: nonce.toString(), safe_tx_hash: h };
-    out.next = 'The agent signs safe_tx_hash with its own key and calls execTransaction on the Safe. Onrecord never sees the key.';
-    await env.DB.prepare('INSERT INTO spends (safe,chain,ts,value,record_id) VALUES (?,?,?,?,?)').bind(safeCtx.safe, chain.key, Math.floor(Date.now() / 1000), String(BigInt(tx.value || 0)), r.record.id).run();
-    return out;
-  }
   const id = r.record.id.slice(2);
   const exp = Math.floor(Date.now() / 1000) + SIGN_TTL;
   const ph = await payloadHash(chain, tx);
@@ -144,31 +127,6 @@ export async function safeInfo(chain, safe) {
   return { safe, chain: chain.key, deployed: true, is_safe: true, owners, threshold: Number(hexToBig(r[2].result)), nonce: Number(hexToBig(r[3].result)), version, balance: fmtUnits(hexToBig(r[5].result), 18) + ' ' + chain.native, explorer: chain.explorer + '/address/' + safe };
 }
 
-export async function agentWalletPlan(env, origin, a, source = 'api') {
-  const chain = getChain(a.chain);
-  const owner = needAddress(a.owner, 'owner'); const agent = needAddress(a.agent, 'agent');
-  if (owner === agent) throw new UserError('owner and agent must be different addresses');
-  const salt = a.salt_nonce !== undefined ? BigInt(a.salt_nonce) : BigInt(Date.now());
-  const singleton = chain.id === 1 ? SAFE.singleton : SAFE.singletonL2;
-  const initializer = encodeFunctionData({ abi: SAFE_ABI, functionName: 'setup', args: [[owner, agent], 1n, ZERO, '0x', SAFE.fallbackHandler, ZERO, 0n, ZERO] });
-  const data = encodeFunctionData({ abi: SAFE_ABI, functionName: 'createProxyWithNonce', args: [singleton, initializer, salt] });
-  let predicted = null;
-  try { const res = await rpc(chain, 'eth_call', [{ from: owner, to: SAFE.factory, data }, 'latest']); predicted = '0x' + res.slice(-40); } catch (e) { }
-  const prep = await prepare(env, origin, { chain: chain.key, from: owner, to: SAFE.factory, data, value: '0' }, source);
-  return {
-    chain: chain.key, safe_version: SAFE.version, factory: SAFE.factory, singleton, fallback_handler: SAFE.fallbackHandler,
-    owners: [owner, agent], threshold: 1, salt_nonce: salt.toString(), predicted_safe: predicted,
-    verdict: prep.verdict, sign_url: prep.sign_url, record: prep.record, tx: prep.tx,
-    next: ['Owner signs the creation link in their own wallet.', 'Fund the Safe.', 'Set a spend policy with set_policy (owner signs a message, no gas).', 'The agent prepares transactions with prepare_tx and the safe parameter; the gateway enforces the caps.'],
-    limits_note: 'Caps are enforced by the gateway. The agent key is a 1-of-2 owner, so used directly it could bypass them. Revoke it any time by removing the owner.',
-  };
-}
-
-// ---- policies (owner signs a plain message, no gas)
-export function policyMessage(p) {
-  return ['onrecord policy v1', `chain: ${p.chain}`, `safe: ${p.safe}`, `agent: ${p.agent}`, `per_tx: ${p.per_tx}`, `daily: ${p.daily}`, `allow: ${p.allow.length ? p.allow.join(',') : 'any'}`, `expires: ${p.expires}`, `nonce: ${p.nonce}`].join('\n');
-}
-
 export async function newNonce(env, ttl = 900) {
   const n = randId(16); const exp = Math.floor(Date.now() / 1000) + ttl;
   await env.DB.prepare('INSERT INTO nonces (n,exp) VALUES (?,?)').bind(n, exp).run();
@@ -177,64 +135,6 @@ export async function newNonce(env, ttl = 900) {
 async function useNonce(env, n) {
   const r = await env.DB.prepare('UPDATE nonces SET used = 1 WHERE n = ? AND used = 0 AND exp > ? RETURNING n').bind(String(n), Math.floor(Date.now() / 1000)).first();
   if (!r) throw new UserError('nonce is unknown, used or expired. Get a new one from /api/v1/nonce');
-}
-
-export async function setPolicy(env, a) {
-  const chain = getChain(a.chain);
-  const p = {
-    chain: chain.key, safe: needAddress(a.safe, 'safe'), agent: needAddress(a.agent, 'agent'),
-    per_tx: String(a.per_tx ?? ''), daily: String(a.daily ?? ''),
-    allow: (Array.isArray(a.allow) ? a.allow : (a.allow ? String(a.allow).split(',') : [])).map(s => s.trim()).filter(Boolean).map(x => needAddress(x, 'allow entry')),
-    expires: Number(a.expires || 0), nonce: a.nonce,
-  };
-  parseUnits(p.per_tx, 18); parseUnits(p.daily, 18);
-  if (parseUnits(p.per_tx) > parseUnits(p.daily)) throw new UserError('per_tx cannot be above daily');
-  const now = Math.floor(Date.now() / 1000);
-  if (!p.expires) p.expires = now + 30 * 86400;
-  if (p.expires <= now || p.expires > now + 366 * 86400) throw new UserError('expires must be a unix time within one year');
-  if (!a.signature || !a.nonce) {
-    const n = p.nonce ? { nonce: p.nonce } : await newNonce(env);
-    p.nonce = n.nonce;
-    return { status: 'needs_owner_signature', message: policyMessage(p), nonce: p.nonce, expires: p.expires, how: 'The human owner signs this exact message with personal_sign (no gas), then call set_policy again with the same fields plus nonce and signature. The /wallets page does this in the browser.' };
-  }
-  const message = policyMessage(p);
-  let signer;
-  try { signer = (await recoverMessageAddress({ message, signature: a.signature })).toLowerCase(); } catch { throw new UserError('signature is not valid for this message'); }
-  const info = await safeInfo(chain, p.safe);
-  if (!info.is_safe) throw new UserError('safe is not a deployed Safe on ' + chain.name);
-  if (!info.owners.includes(signer)) throw new UserError('signer ' + signer + ' is not an owner of this Safe');
-  if (signer === p.agent) throw new UserError('the agent cannot set its own policy');
-  if (!info.owners.includes(p.agent)) throw new UserError('agent is not an owner of this Safe');
-  await useNonce(env, p.nonce);
-  await env.DB.prepare('INSERT OR REPLACE INTO policies (safe,chain,owner,agent,per_tx,daily,allow,expires,message,sig,created) VALUES (?,?,?,?,?,?,?,?,?,?,?)')
-    .bind(p.safe, chain.key, signer, p.agent, parseUnits(p.per_tx).toString(), parseUnits(p.daily).toString(), JSON.stringify(p.allow), p.expires, message, a.signature, now).run();
-  return { status: 'active', policy: await getPolicy(env, { chain: chain.key, safe: p.safe }) };
-}
-
-export async function getPolicy(env, a) {
-  const chain = getChain(a.chain); const safe = needAddress(a.safe, 'safe');
-  const row = await env.DB.prepare('SELECT * FROM policies WHERE safe = ? AND chain = ?').bind(safe, chain.key).first();
-  if (!row) return { chain: chain.key, safe, policy: null };
-  const used = await spent24h(env, safe, chain.key);
-  return { chain: chain.key, safe, policy: { owner: row.owner, agent: row.agent, per_tx: fmtUnits(BigInt(row.per_tx), 18) + ' ' + chain.native, daily: fmtUnits(BigInt(row.daily), 18) + ' ' + chain.native, allow: JSON.parse(row.allow), expires: row.expires, expired: row.expires < Date.now() / 1000, signed_message: row.message, signature: row.sig }, usage_24h: fmtUnits(used, 18) + ' ' + chain.native, enforced_by: 'gateway' };
-}
-
-async function spent24h(env, safe, chain) {
-  const { results } = await env.DB.prepare('SELECT value FROM spends WHERE safe = ? AND chain = ? AND ts > ?').bind(safe, chain, Math.floor(Date.now() / 1000) - 86400).all();
-  return results.reduce((s, r) => s + BigInt(r.value), 0n);
-}
-
-async function policyCheck(env, chain, safe, tx) {
-  const row = await env.DB.prepare('SELECT * FROM policies WHERE safe = ? AND chain = ?').bind(safe, chain.key).first();
-  if (!row) return { rules: [{ id: 'policy_missing', message: 'This Safe has no active policy on ' + chain.name + '. The owner sets one first.' }] };
-  const rules = []; const v = BigInt(tx.value || 0);
-  if (row.expires < Date.now() / 1000) rules.push({ id: 'policy_expired', message: 'The policy has expired.' });
-  const allow = JSON.parse(row.allow);
-  if (allow.length && !allow.includes((tx.to || '').toLowerCase())) rules.push({ id: 'policy_target_not_allowed', message: 'The target is not on the allowed contract list.' });
-  if (v > BigInt(row.per_tx)) rules.push({ id: 'policy_tx_cap', message: `Value is above the per-transaction cap of ${fmtUnits(BigInt(row.per_tx), 18)} ${chain.native}.` });
-  const used = await spent24h(env, safe, chain.key);
-  if (used + v > BigInt(row.daily)) rules.push({ id: 'policy_daily_cap', message: `This would exceed the daily cap (${fmtUnits(used, 18)} of ${fmtUnits(BigInt(row.daily), 18)} ${chain.native} used in 24 h).` });
-  return { rules, policy: row };
 }
 
 // ---- gasless holder check (inactive until the token address is configured)
@@ -248,14 +148,16 @@ export async function tierCheck(env, a) {
   let signer; try { signer = (await recoverMessageAddress({ message, signature: a.signature })).toLowerCase(); } catch { throw new UserError('bad signature'); }
   if (signer !== address) throw new UserError('signature is from a different address');
   await useNonce(env, a.nonce);
-  if (!env.TOKEN_ADDRESS || !isAddress(env.TOKEN_ADDRESS)) return { status: 'signature_ok', active: false, tier: 'free', reason: 'Holder tier opens after the token is live. Free tier stays as it is.' };
-  const chain = getChain(env.TOKEN_CHAIN || 'elysium');
+  if (!env.TOKEN_ADDRESS || !isAddress(env.TOKEN_ADDRESS) || !(Number(env.TIER_MIN) > 0)) return { status: 'signature_ok', active: false, tier: 'free', reason: 'Holder tier opens after the token is live. Free tier stays as it is.' };
+  const base = getChain(env.TOKEN_CHAIN || 'elysium');
+  const chain = env.TOKEN_RPC ? { ...base, rpcs: env.TOKEN_RPC.split(',').map(s => s.trim()) } : base;
+  const dec = Number(env.TOKEN_DECIMALS || 18);
   const bal = hexToBig(await rpc(chain, 'eth_call', [{ to: env.TOKEN_ADDRESS, data: '0x70a08231' + address.slice(2).padStart(64, '0') }, 'latest']));
-  const min = parseUnits(env.TIER_MIN || '0', 18);
+  const min = parseUnits(env.TIER_MIN || '0', dec);
   const holder = min > 0n && bal >= min;
   const exp = Math.floor(Date.now() / 1000) + 86400;
   const pass = holder ? `${address}.${exp}.${(await hmac(env.SIGN_SECRET, 'tier|' + address + '|' + exp)).slice(0, 26)}` : null;
-  return { status: 'signature_ok', active: true, tier: holder ? 'holder' : 'free', balance: fmtUnits(bal, 18), threshold: env.TIER_MIN, pass, pass_header: 'x-onrecord-tier' };
+  return { status: 'signature_ok', active: true, tier: holder ? 'holder' : 'free', balance: fmtUnits(bal, dec), threshold: env.TIER_MIN || null, pass, pass_header: 'x-onrecord-tier' };
 }
 export async function tierFromHeader(env, h) {
   const m = /^(0x[0-9a-f]{40})\.(\d{10})\.([A-Za-z0-9_-]{26})$/.exec(h || '');

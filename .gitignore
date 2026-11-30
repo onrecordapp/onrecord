@@ -6,3 +6,6 @@ wrangler.toml
 site/_worker.js
 CHECKLIST.md
 __pycache__/
+contracts/out/
+contracts/cache/
+MANDATORY_MINIMUM.md

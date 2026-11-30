@@ -9,8 +9,8 @@ export function json(obj, status = 200, extra = {}) {
 export const CORS = {
   'access-control-allow-origin': '*',
   'access-control-allow-methods': 'GET, POST, OPTIONS',
-  'access-control-allow-headers': 'content-type, accept, mcp-protocol-version, mcp-session-id, x-onrecord-tier',
-  'access-control-expose-headers': 'mcp-protocol-version, x-ratelimit-remaining',
+  'access-control-allow-headers': 'content-type, accept, mcp-protocol-version, mcp-session-id, x-onrecord-tier, x-payment',
+  'access-control-expose-headers': 'mcp-protocol-version, x-ratelimit-remaining, x-payment-response',
 };
 
 export function canonical(v) {

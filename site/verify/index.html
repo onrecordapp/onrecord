@@ -3,7 +3,7 @@
 <link rel="canonical" href="https://onrecordapp.xyz/verify"><link rel="icon" href="/img/favicon.png" type="image/png"><link rel="apple-touch-icon" href="/img/icon-180.png">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Onrecord"><meta property="og:title" content="Verify a record"><meta property="og:description" content="Recompute a record hash and its hourly digest in your browser."><meta property="og:url" content="https://onrecordapp.xyz/verify"><meta property="og:image" content="https://onrecordapp.xyz/img/og.jpg">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content="@onrecordapp"><meta name="twitter:image" content="https://onrecordapp.xyz/img/og.jpg">
-<link rel="preload" href="/fonts/geist.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/css/site.css?v=4">
+<link rel="preload" href="/fonts/geist.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/css/site.css?v=5">
 </head><body data-page="verify">
 <header class="nav"><div class="wrap">
   <a class="brand" href="/"><span class="mark"><i></i></span>onrecord</a>
@@ -22,6 +22,17 @@
       <div class="out"><p class="muted small">Canonical body hashed with sha256</p><pre class="raw" id="v-body"></pre></div>
     </div>
   </div>
+  <div class="block" id="xc">
+    <h3>Chain reads, cross-checked</h3><p class="sub">Every number on this site comes from public RPCs. Here each chain is read from two independent providers, and from a public explorer where one answers. A block about five minutes old must have the same hash everywhere, and the Safe factory code must hash the same on both.</p>
+    <table class="feed"><thead><tr><th>Chain</th><th>Check</th><th class="hide-m">Source A</th><th class="hide-m">Source B</th><th class="hide-m">Explorer</th><th>Status</th></tr></thead><tbody id="xc-rows"><tr><td colspan="6" class="muted">Reading…</td></tr></tbody></table>
+    <div class="row out"><button class="btn ghost sm" id="xc-go">Run again</button><span class="muted small" id="xc-note"></span><a class="small" href="/api/v1/crosscheck" target="_blank" rel="noopener">JSON</a></div>
+  </div>
+  <div class="block" id="anc">
+    <h3>Hourly digest on chain</h3><p class="sub">Each closed hour's digest can be written to a small contract on Elysium. Writing the newest digest commits to every earlier one, because each digest includes the one before it.</p>
+    <dl class="kv2" id="anc-kv"><dt>Status</dt><dd>Reading…</dd></dl>
+    <div class="row out" id="anc-act" hidden><button class="btn ghost sm" id="anc-go">Write the pending digest with my wallet</button><span class="muted small">Only the contract owner or poster can write.</span></div>
+    <div class="out" id="anc-out"></div>
+  </div>
   <div class="block">
     <h3>Do it yourself</h3><p class="sub">Same check from a terminal, with only curl, jq and sha256sum.</p>
     <pre class="raw" id="v-cli">ID=r_xxxxxxxxxxxxxx
@@ -30,6 +41,6 @@ curl -s https://onrecordapp.xyz/api/v1/verify/$ID | jq -r .record.hash</pre>
   </div>
 </main>
 
-<footer><div class="wrap"><a class="brand" href="/"><span class="mark"><i></i></span>onrecord</a><nav><a href="/docs">Docs</a><a href="/developers">Developers</a><a href="/record">Record</a><a href="/verify">Verify</a><a href="/token">Token</a><a href="/transparency">Transparency</a><a href="/terms">Terms</a><a href="https://x.com/onrecordapp" rel="noopener" target="_blank">X</a><a href="https://github.com/onrecordapp/onrecord" rel="noopener" target="_blank">GitHub</a></nav></div></footer>
+<footer><div class="wrap"><a class="brand" href="/"><span class="mark"><i></i></span>onrecord</a><nav><a href="/docs">Docs</a><a href="/developers">Developers</a><a href="/record">Record</a><a href="/verify">Verify</a><a href="/token">Token</a><a href="/burns">Burns</a><a href="/transparency">Transparency</a><a href="/terms">Terms</a><a href="https://x.com/onrecordapp" rel="noopener" target="_blank">X</a><a href="https://github.com/onrecordapp/onrecord" rel="noopener" target="_blank">GitHub</a></nav></div></footer>
 <div class="toast" id="toast">Copied</div>
-<script src="/js/app.js?v=6" defer></script></body></html>
+<script src="/js/app.js?v=7" defer></script></body></html>

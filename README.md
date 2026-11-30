@@ -32,7 +32,7 @@ agent ──► /mcp ──► simulate ──► explain ──► risk check �
 | `approval_to_eoa` | block | token approval to a plain address |
 | `token_to_itself` | block | tokens sent to the token contract |
 | `transfer_blocked` | block | the token cannot be moved by a holder (balance-slot state override test) |
-| `policy_missing`, `policy_expired`, `policy_target_not_allowed`, `policy_tx_cap`, `policy_daily_cap` | block | breaks the agent Safe policy |
+| `allowance_exceeded`, `allowance_missing`, `module_not_enabled`, `agent_is_owner` | block | agent transfer the AllowanceModule would reject or that is not limited |
 | `would_revert` | warn | simulation reverts |
 | `unlimited_approval`, `approval_for_all` | warn | approval for everything |
 | `unverified_contract`, `verification_unknown` | warn | source not verified, or verification could not be read |
@@ -45,13 +45,13 @@ agent ──► /mcp ──► simulate ──► explain ──► risk check �
 
 ## Agent wallets
 
-`agent_wallet_plan` builds a Safe 1-of-2 (owner + agent) through the official Safe v1.4.1 proxy factory (`0x4e1DCf7AD4e460CfD30791CCC4F9c8a4f820ec67`, same address on all five chains). The owner can always remove the agent.
+`agent_wallet_plan` builds a Safe v1.4.1 owned only by the human (official factory `0x4e1DCf7AD4e460CfD30791CCC4F9c8a4f820ec67`) and one owner transaction that, through `MultiSendCallOnly` `0x9641d764fc13c8B624c04430C7356C1C7C8102e2`, enables the canonical Safe AllowanceModule v0.1.1 `0xAA46724893dedD72658219405185Fb0Fc91e091C`, adds the agent key as delegate and sets its allowance (amount per token, reset period). Identical code on all five chains.
 
-`set_policy` lets the owner sign a plain message (no gas) with per-transaction and 24-hour caps, an optional contract allow-list and an expiry. The signer must be a current Safe owner. Every `prepare_tx` with `safe` set is checked against the policy and blocked if it breaks it. The caps live in the gateway, not on chain.
+The agent is not an owner. `allowance_transfer` returns the `executeAllowanceTransfer` call the agent signs and sends itself; the module enforces the limit on chain. Anything else needs the owner. `get_allowance` reads limit, spent, left and next reset.
 
 ## Tools
 
-`about`, `get_chains`, `get_balance`, `get_tokens`, `get_tx`, `get_safe`, `simulate_tx`, `explain_tx`, `risk_check`, `prepare_tx`, `agent_wallet_plan`, `set_policy`, `get_policy`, `get_record`.
+`about`, `get_chains`, `get_balance`, `get_tokens`, `get_tx`, `get_safe`, `simulate_tx`, `explain_tx`, `risk_check`, `prepare_tx`, `agent_wallet_plan`, `get_allowance`, `allowance_transfer`, `crosscheck_chains`, `get_record`; paid per call (x402, when configured): `batch_risk_check`.
 
 Example:
 
@@ -66,11 +66,12 @@ curl -s https://onrecordapp.xyz/mcp -H 'content-type: application/json' \
 - No call traces on Elysium yet, so asset changes there come from decoding only.
 - A `pass` is not a guarantee.
 - 60 requests per minute per IP.
-- Not built: swaps, private sends, on-chain cap module, on-chain digest anchor.
+- Not built: swaps, private sends, on-chain cap module, fee sharing with holders.
+- On-chain digest anchor: contract in `contracts/`, active once `ANCHOR_ADDRESS` is set. Pay-per-call: active once `X402_PAY_TO` is set. Burns and holder tier: active once `TOKEN_ADDRESS` is set.
 
 ## Stack
 
-Cloudflare Pages with an advanced-mode worker (`src/`, bundled with esbuild), D1 for records, digests, signing links, policies and rate limits, public RPCs with fallback, static pages in `pages/` rendered by `tools/site.py`.
+Cloudflare Pages with an advanced-mode worker (`src/`, bundled with esbuild), D1 for records, digests, signing links and rate limits, public RPCs with fallback, static pages in `pages/` rendered by `tools/site.py`.
 
 ```bash
 npm install

@@ -1,0 +1,270 @@
+{
+ "compiler": {
+  "version": "0.8.24+commit.e11b9ed9"
+ },
+ "language": "Solidity",
+ "output": {
+  "abi": [
+   {
+    "inputs": [
+     {
+      "internalType": "address",
+      "name": "initialPoster",
+      "type": "address"
+     }
+    ],
+    "stateMutability": "nonpayable",
+    "type": "constructor"
+   },
+   {
+    "inputs": [],
+    "name": "HourNotAfterLast",
+    "type": "error"
+   },
+   {
+    "inputs": [],
+    "name": "NotAllowed",
+    "type": "error"
+   },
+   {
+    "inputs": [],
+    "name": "ZeroAddress",
+    "type": "error"
+   },
+   {
+    "inputs": [],
+    "name": "ZeroDigest",
+    "type": "error"
+   },
+   {
+    "anonymous": false,
+    "inputs": [
+     {
+      "indexed": true,
+      "internalType": "uint64",
+      "name": "hour",
+      "type": "uint64"
+     },
+     {
+      "indexed": false,
+      "internalType": "bytes32",
+      "name": "digest",
+      "type": "bytes32"
+     },
+     {
+      "indexed": false,
+      "internalType": "uint32",
+      "name": "count",
+      "type": "uint32"
+     },
+     {
+      "indexed": false,
+      "internalType": "bytes32",
+      "name": "root",
+      "type": "bytes32"
+     }
+    ],
+    "name": "Anchored",
+    "type": "event"
+   },
+   {
+    "anonymous": false,
+    "inputs": [
+     {
+      "indexed": true,
+      "internalType": "address",
+      "name": "owner",
+      "type": "address"
+     }
+    ],
+    "name": "OwnerSet",
+    "type": "event"
+   },
+   {
+    "anonymous": false,
+    "inputs": [
+     {
+      "indexed": true,
+      "internalType": "address",
+      "name": "poster",
+      "type": "address"
+     }
+    ],
+    "name": "PosterSet",
+    "type": "event"
+   },
+   {
+    "inputs": [
+     {
+      "internalType": "uint64",
+      "name": "hour",
+      "type": "uint64"
+     },
+     {
+      "internalType": "bytes32",
+      "name": "digest",
+      "type": "bytes32"
+     },
+     {
+      "internalType": "uint32",
+      "name": "count",
+      "type": "uint32"
+     },
+     {
+      "internalType": "bytes32",
+      "name": "root",
+      "type": "bytes32"
+     }
+    ],
+    "name": "anchor",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+   },
+   {
+    "inputs": [],
+    "name": "anchors",
+    "outputs": [
+     {
+      "internalType": "uint256",
+      "name": "",
+      "type": "uint256"
+     }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+   },
+   {
+    "inputs": [
+     {
+      "internalType": "uint64",
+      "name": "",
+      "type": "uint64"
+     }
+    ],
+    "name": "digestOf",
+    "outputs": [
+     {
+      "internalType": "bytes32",
+      "name": "",
+      "type": "bytes32"
+     }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+   },
+   {
+    "inputs": [],
+    "name": "lastHour",
+    "outputs": [
+     {
+      "internalType": "uint64",
+      "name": "",
+      "type": "uint64"
+     }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+   },
+   {
+    "inputs": [],
+    "name": "owner",
+    "outputs": [
+     {
+      "internalType": "address",
+      "name": "",
+      "type": "address"
+     }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+   },
+   {
+    "inputs": [],
+    "name": "poster",
+    "outputs": [
+     {
+      "internalType": "address",
+      "name": "",
+      "type": "address"
+     }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+   },
+   {
+    "inputs": [
+     {
+      "internalType": "address",
+      "name": "newPoster",
+      "type": "address"
+     }
+    ],
+    "name": "setPoster",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+   },
+   {
+    "inputs": [
+     {
+      "internalType": "address",
+      "name": "newOwner",
+      "type": "address"
+     }
+    ],
+    "name": "transferOwnership",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+   }
+  ],
+  "devdoc": {
+   "kind": "dev",
+   "methods": {
+    "anchor(uint64,bytes32,uint32,bytes32)": {
+     "params": {
+      "count": "number of records in that hour",
+      "digest": "sha256(prev:hour:count:root) as published at /api/v1/digests",
+      "hour": "unix time / 3600 of the closed hour",
+      "root": "sha256 of the record hashes of that hour"
+     }
+    }
+   },
+   "title": "OnrecordAnchor",
+   "version": 1
+  },
+  "userdoc": {
+   "kind": "user",
+   "methods": {},
+   "notice": "Stores the hourly digest of the Onrecord public record. Each digest         chains the previous one, so anchoring the latest digest commits to         the whole history before it.",
+   "version": 1
+  }
+ },
+ "settings": {
+  "compilationTarget": {
+   "src/OnrecordAnchor.sol": "OnrecordAnchor"
+  },
+  "evmVersion": "paris",
+  "libraries": {},
+  "metadata": {
+   "bytecodeHash": "ipfs"
+  },
+  "optimizer": {
+   "enabled": true,
+   "runs": 200
+  },
+  "remappings": []
+ },
+ "sources": {
+  "src/OnrecordAnchor.sol": {
+   "keccak256": "0x17ce7ed7f246c6963f6b6c52c155c7a64c0dec41554d035c2ab3ca431954e5ea",
+   "license": "MIT",
+   "urls": [
+    "bzz-raw://029e26b686ee48e7d0fdb71454e98964feaa7a5be913dcdfde355d86724487ce",
+    "dweb:/ipfs/QmdVd7KgYwbaXH13B3L1ZcFv9A2oC8455246U2opSq4eBw"
+   ]
+  }
+ },
+ "version": 1
+}

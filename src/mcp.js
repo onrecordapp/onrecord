@@ -1,4 +1,4 @@
-import { TOOLS, callTool, VERSION } from './tools.js';
+import { toolsFor, callTool, VERSION } from './tools.js';
 import { json } from './util.js';
 
 const VERSIONS = ['2025-06-18', '2025-03-26', '2024-11-05'];
@@ -36,11 +36,11 @@ async function one(m, env, origin) {
       return { ...ok({ protocolVersion: v, capabilities: { tools: { listChanged: false } }, serverInfo: { name: 'onrecord', title: 'Onrecord', version: VERSION }, instructions: INSTRUCTIONS }), __v: v };
     }
     case 'ping': return ok({});
-    case 'tools/list': return ok({ tools: TOOLS });
+    case 'tools/list': return ok({ tools: toolsFor(env) });
     case 'resources/list': return ok({ resources: [] });
     case 'prompts/list': return ok({ prompts: [] });
     case 'tools/call': {
-      const tool = TOOLS.find(t => t.name === p.name);
+      const tool = toolsFor(env).find(t => t.name === p.name);
       if (!tool) return { jsonrpc: '2.0', id: m.id, error: { code: -32602, message: 'unknown tool: ' + p.name } };
       try {
         const res = await callTool(env, origin, p.name, p.arguments || {}, 'mcp');

@@ -1,10 +1,12 @@
+import { crosscheck } from './crosscheck.js';
 import { getChain, CHAIN_LIST, SAFE, UserError } from './chains.js';
 import { rpc, rpcBatch, hexToBig, needAddress, isAddress } from './rpc.js';
 import { fmtUnits, clean } from './util.js';
 import { tokenMeta } from './meta.js';
 import { simulate } from './sim.js';
 import { explain } from './explain.js';
-import { buildTx, checkAndRecord, prepare, agentWalletPlan, setPolicy, getPolicy, safeInfo, brief, txOut } from './actions.js';
+import { buildTx, checkAndRecord, prepare, safeInfo, brief, txOut } from './actions.js';
+import { agentWalletPlan, allowanceInfo, allowanceTransfer } from './allowance.js';
 import { getRecord } from './db.js';
 
 export const VERSION = '0.1.0';
@@ -32,12 +34,19 @@ export const TOOLS = [
   { name: 'simulate_tx', description: 'Runs a transaction on the latest block without sending it: revert reason, gas, fee and asset changes (trace where the RPC allows it).', inputSchema: { type: 'object', properties: txProps, required: ['chain'] }, annotations: RO },
   { name: 'explain_tx', description: 'Decodes calldata (known ABIs, verified ABI from Sourcify, signature database) and explains it in one sentence. No AI involved.', inputSchema: { type: 'object', properties: txProps, required: ['chain'] }, annotations: RO },
   { name: 'risk_check', description: 'Simulation plus risk layers: known-bad addresses, approvals, unverified, proxy, owner privileges, fresh contracts, token transfer simulation, balance share. Verdict pass, warn or block. Incomplete mandatory layers block. Leaves a public record.', inputSchema: { type: 'object', properties: txProps, required: ['chain'] }, annotations: { readOnlyHint: false, openWorldHint: true } },
-  { name: 'prepare_tx', description: 'Risk-checks a transaction and returns a signing link valid for 30 minutes. The user signs in their own wallet. Blocked transactions get no link. With safe, it prepares a Safe transaction for an agent and enforces the owner policy.', inputSchema: { type: 'object', properties: { ...txProps, safe: addr('Optional agent Safe: the call runs from the Safe under its policy') }, required: ['chain'] }, annotations: { readOnlyHint: false, openWorldHint: true } },
-  { name: 'agent_wallet_plan', description: 'Plans a Safe 1-of-2 (owner + agent) with the official Safe v1.4.1 factory: predicted address, calldata and a signing link for the owner.', inputSchema: { type: 'object', properties: { chain: chainProp, owner: addr('Human owner'), agent: addr('Agent key address'), salt_nonce: { type: 'string' } }, required: ['chain', 'owner', 'agent'] }, annotations: { readOnlyHint: false, openWorldHint: true } },
-  { name: 'set_policy', description: 'Sets spend caps for an agent Safe. Without signature it returns the exact message the human owner signs (no gas). With nonce and signature it activates the policy.', inputSchema: { type: 'object', properties: { chain: chainProp, safe: addr('Safe'), agent: addr('Agent owner'), per_tx: { type: 'string', description: 'Max native value per transaction' }, daily: { type: 'string', description: 'Max native value per rolling 24 h' }, allow: { type: 'array', items: addr('Allowed target') }, expires: { type: 'integer', description: 'Unix time, max one year' }, nonce: { type: 'string' }, signature: { type: 'string' } }, required: ['chain', 'safe', 'agent', 'per_tx', 'daily'] }, annotations: { readOnlyHint: false, openWorldHint: true } },
-  { name: 'get_policy', description: 'Current policy of an agent Safe and its rolling 24 h usage.', inputSchema: { type: 'object', properties: { chain: chainProp, safe: addr('Safe') }, required: ['chain', 'safe'] }, annotations: RO },
+  { name: 'prepare_tx', description: 'Risk-checks a transaction and returns a signing link valid for 30 minutes. The user signs in their own wallet. Blocked transactions get no link.', inputSchema: { type: 'object', properties: { ...txProps }, required: ['chain'] }, annotations: { readOnlyHint: false, openWorldHint: true } },
+  { name: 'agent_wallet_plan', description: 'Plans an agent wallet with an on-chain limit: a Safe v1.4.1 owned only by the human, plus one owner transaction that enables the canonical Safe AllowanceModule, adds the agent key as a delegate and sets its allowance (amount per token, resetting every reset_hours). Pass safe to configure an existing Safe. Returns transactions and signing links; the owner signs in their own wallet.', inputSchema: { type: 'object', properties: { chain: chainProp, owner: addr('Human owner, the only Safe owner'), agent: addr('Agent key address (becomes a module delegate, not an owner)'), limit: { type: 'string', description: 'Allowance per period in token units, e.g. "0.5"' }, token: { type: 'string', description: '"native" (default) or an ERC-20 address' }, reset_hours: { type: 'number', description: 'Hours until the allowance resets, default 24; 0 = one-time' }, safe: addr('Optional existing Safe with threshold 1'), salt_nonce: { type: 'string' } }, required: ['chain', 'owner', 'agent', 'limit'] }, annotations: { readOnlyHint: false, openWorldHint: true } },
+  { name: 'get_allowance', description: 'Reads the on-chain AllowanceModule state of a Safe: owners, whether the module is enabled, each agent delegate with limit, spent, left and next reset per token.', inputSchema: { type: 'object', properties: { chain: chainProp, safe: addr('Safe'), agent: addr('Optional agent delegate'), token: { type: 'string', description: 'Optional "native" or ERC-20 address' } }, required: ['chain', 'safe'] }, annotations: RO },
+  { name: 'allowance_transfer', description: 'For the agent: prepares a transfer from the Safe within its on-chain allowance (AllowanceModule executeAllowanceTransfer). Checks the allowance and simulates; over the limit it returns block and no transaction. The agent signs and sends the returned tx with its own key.', inputSchema: { type: 'object', properties: { chain: chainProp, safe: addr('Safe'), agent: addr('Agent delegate address (sender)'), to: addr('Recipient'), amount: { type: 'string', description: 'Amount in token units' }, token: { type: 'string', description: '"native" (default) or an ERC-20 address' } }, required: ['chain', 'safe', 'agent', 'to', 'amount'] }, annotations: { readOnlyHint: false, openWorldHint: true } },
+  { name: 'crosscheck_chains', description: 'Reads every chain from two independent RPC providers (and a public explorer where one answers) and reports whether block hashes and contract code match.', inputSchema: { type: 'object', properties: {} }, annotations: RO },
   { name: 'get_record', description: 'A public record by id or hash, with the fields needed to recompute its hash.', inputSchema: { type: 'object', properties: { id: { type: 'string' } }, required: ['id'] }, annotations: RO },
 ];
+
+export const PREMIUM_TOOLS = [
+  { name: 'batch_risk_check', description: 'Paid per call (x402). Risk-checks up to 20 transactions in one call, each with its own verdict and public record.', inputSchema: { type: 'object', properties: { txs: { type: 'array', maxItems: 20, items: { type: 'object', properties: txProps, required: ['chain'] } } }, required: ['txs'] }, annotations: { readOnlyHint: false, openWorldHint: true } },
+];
+
+export function toolsFor(env) { return env && env.X402_PAY_TO ? [...TOOLS, ...PREMIUM_TOOLS] : TOOLS; }
 
 export function about(origin) {
   return {
@@ -49,10 +58,10 @@ export function about(origin) {
       'Simulation uses eth_call on the latest block. State can change before you sign.',
       'Asset changes come from a call trace where the public RPC allows it (not on Elysium yet).',
       'A pass is a hint, not a guarantee. No audit, no sanctions screening.',
-      'Agent caps are enforced by the gateway, not by a contract module. Caps count the native coin; token transfers are limited by the allow list.',
+      'Agent limits are enforced on chain by the canonical Safe AllowanceModule. The agent is not a Safe owner and can only make plain transfers within its allowance.',
       'Token holder tier opens after the token is live.',
     ],
-    mcp: origin + '/mcp', api: origin + '/api/v1', openapi: origin + '/api/v1/openapi.json', record: origin + '/record', safe: { version: SAFE.version, factory: SAFE.factory },
+    mcp: origin + '/mcp', api: origin + '/api/v1', openapi: origin + '/api/v1/openapi.json', record: origin + '/record', safe: { version: SAFE.version, factory: SAFE.factory, allowance_module: SAFE.allowanceModule },
   };
 }
 
@@ -77,9 +86,20 @@ export async function callTool(env, origin, name, a = {}, source = 'mcp') {
       return { verdict: r.verdict, reason: r.reason, explanation: r.explanation, rules: r.rules, simulation: brief(r.simulation), layers: r.layers, intent: r.intent, record: r.record, tx: txOut(chain, tx) };
     }
     case 'prepare_tx': return prepare(env, origin, a, source);
-    case 'agent_wallet_plan': return agentWalletPlan(env, origin, a, source);
-    case 'set_policy': return setPolicy(env, a);
-    case 'get_policy': return getPolicy(env, a);
+    case 'agent_wallet_plan': return agentWalletPlan(env, origin, a, prepare, source);
+    case 'get_allowance': return allowanceInfo(getChain(a.chain), a.safe, a.agent, a.token);
+    case 'allowance_transfer': return allowanceTransfer(env, a, checkAndRecord, source);
+    case 'crosscheck_chains': return crosscheck();
+    case 'batch_risk_check': {
+      if (!env.X402_PAY_TO) throw new UserError('batch_risk_check is not enabled');
+      const txs = Array.isArray(a.txs) ? a.txs : [];
+      if (!txs.length || txs.length > 20) throw new UserError('txs must hold 1 to 20 transactions');
+      const results = [];
+      for (let i = 0; i < txs.length; i += 4) {
+        results.push(...await Promise.all(txs.slice(i, i + 4).map(t => callTool(env, origin, 'risk_check', t, source).catch(e => ({ error: e.user ? e.message : 'upstream error' })))));
+      }
+      return { count: results.length, results };
+    }
     case 'get_record': { const r = await getRecord(env, a.id); if (!r) throw new UserError('record not found'); return r; }
     default: throw new UserError('unknown tool ' + name);
   }

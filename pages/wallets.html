@@ -1,30 +1,24 @@
 <main class="wrap page">
-  <div class="page-head"><p class="num">Wallets</p><h1>An agent wallet you control.</h1><p>A Safe with two owners, you and your agent, either can sign. You set caps that the gateway enforces on every transaction the agent prepares. Remove the agent as an owner and it is out.</p></div>
+  <div class="page-head"><p class="num">Wallets</p><h1>An agent wallet with a hard limit.</h1><p>A Safe that only you own. Your agent's key gets an allowance in the official Safe AllowanceModule: it can send up to the amount you set per day, and nothing else. Over the limit, or any other call, needs your signature. The contract enforces it, not us.</p></div>
   <div class="block">
-    <h3>1. Create the Safe</h3><p class="sub">Official Safe v1.4.1 factory. Your connected wallet becomes the owner and pays the gas.</p>
+    <h3>1. Create the Safe and set the limit</h3><p class="sub">Two transactions from your own wallet: create a Safe v1.4.1 with you as the only owner, then one batch that enables the AllowanceModule, adds the agent and sets its allowance.</p>
     <div class="grid2">
       <div class="field"><label for="w-chain">CHAIN</label><select class="in js-chain" id="w-chain"></select></div>
       <div class="field"><label for="w-agent">AGENT ADDRESS</label><input class="in" id="w-agent" placeholder="0x… the key your agent signs with" autocomplete="off" spellcheck="false"></div>
+      <div class="field"><label for="w-limit">LIMIT PER PERIOD</label><input class="in" id="w-limit" value="0.5" inputmode="decimal"></div>
+      <div class="field"><label for="w-reset">PERIOD</label><select class="in" id="w-reset"><option value="24">Resets every 24 hours</option><option value="168">Resets every 7 days</option><option value="0">One-time, no reset</option></select></div>
+      <div class="field"><label for="w-token">TOKEN</label><input class="in" id="w-token" value="native" autocomplete="off" spellcheck="false" placeholder="native or 0x… ERC-20"></div>
+      <div class="field"><label for="w-safe">EXISTING SAFE (OPTIONAL)</label><input class="in" id="w-safe" placeholder="0x… leave empty to create a new one" autocomplete="off" spellcheck="false"></div>
     </div>
-    <div class="row"><button class="btn ghost" id="w-connect">Connect wallet</button><button class="btn" id="w-plan">Plan the Safe</button><button class="btn" id="w-create" hidden>Create in my wallet</button><span class="muted small" id="w-acct"></span></div>
+    <div class="row"><button class="btn ghost" id="w-connect">Connect wallet</button><button class="btn" id="w-plan">Plan</button><button class="btn" id="w-create" hidden>1. Create the Safe</button><button class="btn" id="w-config" hidden>2. Turn on the limit</button><span class="muted small" id="w-acct"></span></div>
     <div class="out" id="w-out"></div>
   </div>
   <div class="block">
-    <h3>2. Set the policy</h3><p class="sub">You sign a plain message. No gas, no approval. Caps count the native coin; with an allow list the agent can only call those contracts.</p>
-    <div class="grid2">
-      <div class="field"><label for="p-chain">CHAIN</label><select class="in js-chain" id="p-chain"></select></div>
-      <div class="field"><label for="p-safe">SAFE</label><input class="in" id="p-safe" placeholder="0x…" autocomplete="off" spellcheck="false"></div>
-      <div class="field"><label for="p-agent">AGENT</label><input class="in" id="p-agent" placeholder="0x…" autocomplete="off" spellcheck="false"></div>
-      <div class="field"><label for="p-days">EXPIRES IN DAYS</label><input class="in" id="p-days" value="30" inputmode="numeric"></div>
-      <div class="field"><label for="p-tx">PER TRANSACTION</label><input class="in" id="p-tx" value="0.25" inputmode="decimal"></div>
-      <div class="field"><label for="p-day">PER 24 HOURS</label><input class="in" id="p-day" value="1" inputmode="decimal"></div>
-    </div>
-    <div class="field"><label for="p-allow">ALLOWED CONTRACTS (OPTIONAL, COMMA SEPARATED)</label><input class="in" id="p-allow" placeholder="0x…, 0x…" autocomplete="off" spellcheck="false"></div>
-    <div class="row"><button class="btn" id="p-sign">Sign the policy</button></div>
-    <div class="out" id="p-out"></div>
+    <h3>How the limit holds</h3>
+    <ul class="chk"><li><b class="amber">·</b>The agent is not an owner of the Safe. It cannot sign Safe transactions at all.</li><li><b class="amber">·</b>It can only call the AllowanceModule, which sends tokens from the Safe up to the allowance left and reverts above it.</li><li><b class="amber">·</b>Swaps, approvals and any other contract call need your signature as owner.</li><li><b class="amber">·</b>You can change or remove the allowance, or the agent, at any time from your wallet.</li></ul>
   </div>
   <div class="block">
-    <h3>Look up a Safe</h3><p class="sub">Owners, threshold, nonce, balance and the policy the gateway holds for it. No wallet needed.</p>
+    <h3>Look up a Safe</h3><p class="sub">Owners, the module, every agent with its limit, spent and next reset, read from the chain. No wallet needed.</p>
     <div class="grid2">
       <div class="field"><label for="l-chain">CHAIN</label><select class="in js-chain" id="l-chain"></select></div>
       <div class="field"><label for="l-safe">SAFE</label><input class="in" id="l-safe" placeholder="0x…" autocomplete="off" spellcheck="false"></div>

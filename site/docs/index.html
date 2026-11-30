@@ -3,7 +3,7 @@
 <link rel="canonical" href="https://onrecordapp.xyz/docs"><link rel="icon" href="/img/favicon.png" type="image/png"><link rel="apple-touch-icon" href="/img/icon-180.png">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Onrecord"><meta property="og:title" content="Docs"><meta property="og:description" content="How Onrecord simulates, explains, checks and records transactions, with every rule and limit."><meta property="og:url" content="https://onrecordapp.xyz/docs"><meta property="og:image" content="https://onrecordapp.xyz/img/og.jpg">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content="@onrecordapp"><meta name="twitter:image" content="https://onrecordapp.xyz/img/og.jpg">
-<link rel="preload" href="/fonts/geist.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/css/site.css?v=4">
+<link rel="preload" href="/fonts/geist.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/css/site.css?v=5">
 </head><body data-page="docs">
 <header class="nav"><div class="wrap">
   <a class="brand" href="/"><span class="mark"><i></i></span>onrecord</a>
@@ -14,7 +14,7 @@
 <main class="wrap page">
   <div class="page-head"><p class="num">Docs</p><h1>How Onrecord works.</h1><p>Everything the gateway does, every rule it applies and every limit it has.</p></div>
   <div class="doc-wrap">
-    <nav class="toc"><a href="#quick">Quickstart</a><a href="#flow">The flow</a><a href="#tools">MCP tools</a><a href="#rules">Risk rules</a><a href="#sign">Signing links</a><a href="#safe">Agent wallets</a><a href="#record">Record and digests</a><a href="#api">HTTP API</a><a href="#limits">Limits</a></nav>
+    <nav class="toc"><a href="#quick">Quickstart</a><a href="#flow">The flow</a><a href="#tools">MCP tools</a><a href="#rules">Risk rules</a><a href="#sign">Signing links</a><a href="#safe">Agent wallets</a><a href="#record">Record and digests</a><a href="#anchor">On-chain anchor</a><a href="#crosscheck">Cross-check</a><a href="#x402">Paid calls (x402)</a><a href="#token">Token</a><a href="#api">HTTP API</a><a href="#limits">Limits</a></nav>
     <div class="doc">
       <h2 id="quick">Quickstart</h2>
       <p>Add <code class="js-mcp">https://onrecordapp.xyz/mcp</code> as a remote MCP server in your client. No key and no sign-up. Then ask your AI, for example: <code>check this approval before I sign it</code> or <code>what is the USDC balance of 0x… on Base</code>. Guides per client are on <a href="/developers">Developers</a>.</p>
@@ -33,9 +33,12 @@
       <tr><td><code>simulate_tx</code></td><td>Revert reason, gas, fee, asset changes, net change for the sender.</td></tr>
       <tr><td><code>explain_tx</code></td><td>Decoded call: known ABIs first, then the verified ABI on Sourcify, then a public signature database.</td></tr>
       <tr><td><code>risk_check</code></td><td>Simulation plus every risk layer. Verdict pass, warn or block. Writes a record.</td></tr>
-      <tr><td><code>prepare_tx</code></td><td>Risk check plus a signing link valid for 30 minutes. With <code>safe</code>, prepares a Safe transaction for an agent under its policy.</td></tr>
-      <tr><td><code>agent_wallet_plan</code></td><td>Safe 1-of-2 creation plan with predicted address and a signing link for the owner.</td></tr>
-      <tr><td><code>set_policy</code> / <code>get_policy</code></td><td>Spend caps for an agent Safe, activated by an owner signature.</td></tr>
+      <tr><td><code>prepare_tx</code></td><td>Risk check plus a signing link valid for 30 minutes.</td></tr>
+      <tr><td><code>agent_wallet_plan</code></td><td>Safe owned only by you plus one transaction that turns on the agent's on-chain allowance; signing links for the owner.</td></tr>
+      <tr><td><code>get_allowance</code></td><td>Module state of a Safe: agents, limit, spent, left, next reset.</td></tr>
+      <tr><td><code>allowance_transfer</code></td><td>For the agent: a transfer within its allowance, checked and simulated; blocked above it.</td></tr>
+      <tr><td><code>crosscheck_chains</code></td><td>Reads every chain from two independent RPCs and an explorer and reports whether block hashes and contract code match.</td></tr>
+      <tr><td><code>batch_risk_check</code></td><td>Paid per call (x402). Up to 20 risk checks in one call. Listed only when paid calls are on.</td></tr>
       <tr><td><code>get_record</code>, <code>about</code></td><td>One record; service facts and limits.</td></tr></table>
       <p>Transactions can be given as raw <code>to</code>, <code>value</code>, <code>data</code>, or as <code>token</code> + <code>amount</code> + <code>to</code> (with <code>action: "approve"</code> for an approval). Without <code>from</code> the simulation uses a funded simulation account.</p>
 
@@ -47,7 +50,7 @@
       <tr><td><code>approval_to_eoa</code></td><td>block</td><td>An approval or approval-for-all goes to an address without code.</td></tr>
       <tr><td><code>token_to_itself</code></td><td>block</td><td>Tokens are sent to the token contract.</td></tr>
       <tr><td><code>transfer_blocked</code></td><td>block</td><td>A token you would receive or approve cannot be transferred in simulation (balance placed by state override, then transfer).</td></tr>
-      <tr><td><code>policy_*</code></td><td>block</td><td>Agent Safe without policy, expired, target not allowed, above per-tx or daily cap.</td></tr>
+      <tr><td><code>allowance_*</code>, <code>module_not_enabled</code>, <code>agent_is_owner</code></td><td>block</td><td>Agent transfer above the allowance left, without an allowance, on a Safe without the module, or by an agent that is also an owner.</td></tr>
       <tr><td><code>would_revert</code></td><td>warn</td><td>The call reverts in simulation.</td></tr>
       <tr><td><code>unlimited_approval</code>, <code>approval_for_all</code></td><td>warn</td><td>Unlimited allowance or a whole collection.</td></tr>
       <tr><td><code>unverified_contract</code></td><td>warn</td><td>No verified source on Sourcify (or the explorer on Elysium and Ethereum).</td></tr>
@@ -63,10 +66,22 @@
       <p>A link is <code>/sign/&lt;id&gt;.&lt;expiry&gt;.&lt;mac&gt;</code>. The mac is an HMAC-SHA256 over the id, the expiry, the chain and the hash of the exact transaction, so a changed amount or target breaks the link. Links expire after 30 minutes. The page re-simulates before you sign and uses your browser wallet (EIP-1193). After sending, it attaches the hash and the gateway checks <code>to</code>, <code>value</code> and <code>data</code> on chain: <code>matched</code> or <code>mismatch</code>.</p>
 
       <h2 id="safe">Agent wallets</h2>
-      <p>Safe v1.4.1 from the official factory <code>0x4e1DCf7AD4e460CfD30791CCC4F9c8a4f820ec67</code>, singleton <code>SafeL2</code> on HyperEVM, Elysium, Base and Arbitrum and <code>Safe</code> on Ethereum, fallback handler <code>0xfd0732Dc9E303f09fCEf3a7388Ad10A83459Ec99</code>. Owners: you and the agent, threshold 1. The owner signs a plain policy message; the gateway checks that the signer is an owner of that Safe and not the agent. When the agent calls <code>prepare_tx</code> with <code>safe</code>, the gateway applies the caps and returns the Safe transaction hash for the agent to sign. Caps live in the gateway, not on chain: the agent key used directly could bypass them. Remove the owner to revoke.</p>
+      <p>Safe v1.4.1 from the official factory <code>0x4e1DCf7AD4e460CfD30791CCC4F9c8a4f820ec67</code> (singleton <code>SafeL2</code>, <code>Safe</code> on Ethereum), with you as the only owner. A second transaction from your wallet runs one batch through <code>MultiSendCallOnly</code> <code>0x9641d764fc13c8B624c04430C7356C1C7C8102e2</code>: <code>enableModule</code> for the canonical Safe AllowanceModule v0.1.1 <code>0xAA46724893dedD72658219405185Fb0Fc91e091C</code>, <code>addDelegate(agent)</code> and <code>setAllowance(agent, token, amount, resetMinutes)</code>. Same addresses and bytecode on all five chains. The agent is not an owner: its only power is <code>executeAllowanceTransfer</code>, a plain transfer from the Safe up to the allowance left, which the module checks on chain. Swaps, approvals and any other call need your signature. Change or remove the allowance or the agent at any time from your wallet.</p>
 
       <h2 id="record">Record and digests</h2>
       <p>Record hash = sha256 of the canonical JSON (sorted keys, no spaces) of <code>{v, id, ts, chain, kind, target, verdict, rules (sorted), payload_hash}</code>. The payload hash is sha256 of the canonical <code>{chain, from, to, value, data}</code>. Each UTC hour: <code>root = sha256(hashes ordered by time then id, joined by "\n")</code>, <code>digest = sha256(prev + ":" + hour + ":" + count + ":" + root)</code>, where hour is the unix time divided by 3600 and the first prev is 64 zeros. Recompute any of it on <a href="/verify">Verify</a>.</p>
+
+      <h2 id="anchor">On-chain anchor</h2>
+      <p>The anchor contract (<a href="/contracts/OnrecordAnchor.sol" target="_blank" rel="noopener">source</a>) has one write: <code>anchor(hour, digest, count, root)</code>, callable by its owner or a poster address, only for an hour after the last one written. It emits <code>Anchored(hour, digest, count, root)</code>, holds no funds and calls nothing. The gateway reads these events back and marks each digest on <a href="/record">Record</a> as matching or not. Status: <a href="/api/v1/anchor" target="_blank" rel="noopener">/api/v1/anchor</a>.</p>
+
+      <h2 id="crosscheck">Cross-check</h2>
+      <p>Every chain is read from two RPC providers on different domains, and from a public explorer where one answers without a key. For a block about five minutes old, all block hashes must be equal; the Safe factory code must hash the same on both RPCs; the two heads must be close. The result is on <a href="/verify">Verify</a> and at <a href="/api/v1/crosscheck" target="_blank" rel="noopener">/api/v1/crosscheck</a>.</p>
+
+      <h2 id="x402">Paid calls (x402)</h2>
+      <p>Free calls stay free. When paid calls are on, <code>batch_risk_check</code> and any call above the rate limit answer <code>402</code> with <code>{"x402Version":1,"accepts":[…]}</code>: network, asset, price per call and <code>payTo</code>. Send at least that amount to <code>payTo</code> (native, or the project token where listed, which can carry a discount), then repeat the request with <code>X-PAYMENT: base64({"x402Version":1,"scheme":"onchain-tx","network":"…","payload":{"txHash":"0x…"}})</code>. One transaction buys <code>floor(amount / price)</code> calls; each transaction can be used only for its calls. The answer carries <code>X-PAYMENT-RESPONSE</code> with the calls left. Current terms: <a href="/api/v1/x402" target="_blank" rel="noopener">/api/v1/x402</a>.</p>
+
+      <h2 id="token">Token</h2>
+      <p>Holding the token opens the holder tier (300 requests a minute) after a gasless signature on <a href="/token">Token</a>. Paying for calls in the token can be priced lower than paying in HYPE. Transfers to the zero or dead address are listed on <a href="/burns">Burns</a>. Creator fees are not shared with holders.</p>
 
       <h2 id="api">HTTP API</h2>
       <p>Base <code class="js-api">https://onrecordapp.xyz/api/v1</code>. JSON in, JSON out, CORS open. Full spec: <a href="/api/v1/openapi.json" target="_blank" rel="noopener">openapi.json</a>.</p>
@@ -74,17 +89,19 @@
       <tr><td><code>GET /health</code>, <code>/config</code>, <code>/chains</code></td><td>Status, live features, chains.</td></tr>
       <tr><td><code>GET /balance</code>, <code>/tokens</code>, <code>/tx</code>, <code>/safe</code></td><td>Reads, with <code>chain</code> and <code>address</code>, <code>hash</code> or <code>safe</code>.</td></tr>
       <tr><td><code>POST /simulate</code>, <code>/explain</code>, <code>/risk_check</code>, <code>/prepare</code></td><td>Transaction tools.</td></tr>
-      <tr><td><code>POST /agent_wallet_plan</code>, <code>GET|POST /policy</code>, <code>POST /nonce</code></td><td>Agent wallets.</td></tr>
+      <tr><td><code>POST /agent_wallet_plan</code>, <code>GET /allowance</code>, <code>POST /allowance_transfer</code></td><td>Agent wallets.</td></tr>
       <tr><td><code>GET /records</code>, <code>/records/{id}</code>, <code>/verify/{id}</code>, <code>/digests</code>, <code>/stats</code></td><td>The public record.</td></tr>
       <tr><td><code>GET /sign/{token}</code>, <code>POST /records/{id}/submitted</code></td><td>Signing links.</td></tr>
-      <tr><td><code>POST /tier</code></td><td>Gasless holder check.</td></tr></table>
+      <tr><td><code>POST /tier</code></td><td>Gasless holder check.</td></tr>
+      <tr><td><code>GET /crosscheck</code>, <code>/anchor</code>, <code>/burns</code>, <code>/x402</code></td><td>Cross-check, anchor status, burns, paid-call terms.</td></tr>
+      <tr><td><code>POST /batch_risk_check</code></td><td>Paid per call: up to 20 risk checks.</td></tr></table>
 
       <h2 id="limits">Limits</h2>
-      <ul><li>60 requests a minute per IP across MCP and API.</li><li>Simulation is a snapshot. State can change before you sign.</li><li>No call traces on Elysium yet, so asset changes there show what the request sends.</li><li>Fresh-contract and token-transfer checks depend on archive and override support of public RPCs; when they cannot run you see an <code>_unknown</code> warning.</li><li>No contract audit and no sanctions screening.</li><li>Not live: swaps, private sends, copy trading, an on-chain cap module, an on-chain anchor for digests. <code>/api/v1/config</code> lists exactly what is live.</li></ul>
+      <ul><li>60 requests a minute per IP across MCP and API; 300 for holders. Above that, paid calls when they are on.</li><li>Simulation is a snapshot. State can change before you sign.</li><li>No call traces on Elysium yet, so asset changes there show what the request sends.</li><li>Fresh-contract and token-transfer checks depend on archive and override support of public RPCs; when they cannot run you see an <code>_unknown</code> warning.</li><li>No contract audit and no sanctions screening.</li><li>Not live: swaps, private sends, copy trading, an on-chain cap module, sharing fees with holders. <code>/api/v1/config</code> lists exactly what is live.</li></ul>
     </div>
   </div>
 </main>
 
-<footer><div class="wrap"><a class="brand" href="/"><span class="mark"><i></i></span>onrecord</a><nav><a href="/docs">Docs</a><a href="/developers">Developers</a><a href="/record">Record</a><a href="/verify">Verify</a><a href="/token">Token</a><a href="/transparency">Transparency</a><a href="/terms">Terms</a><a href="https://x.com/onrecordapp" rel="noopener" target="_blank">X</a><a href="https://github.com/onrecordapp/onrecord" rel="noopener" target="_blank">GitHub</a></nav></div></footer>
+<footer><div class="wrap"><a class="brand" href="/"><span class="mark"><i></i></span>onrecord</a><nav><a href="/docs">Docs</a><a href="/developers">Developers</a><a href="/record">Record</a><a href="/verify">Verify</a><a href="/token">Token</a><a href="/burns">Burns</a><a href="/transparency">Transparency</a><a href="/terms">Terms</a><a href="https://x.com/onrecordapp" rel="noopener" target="_blank">X</a><a href="https://github.com/onrecordapp/onrecord" rel="noopener" target="_blank">GitHub</a></nav></div></footer>
 <div class="toast" id="toast">Copied</div>
-<script src="/js/app.js?v=6" defer></script></body></html>
+<script src="/js/app.js?v=7" defer></script></body></html>

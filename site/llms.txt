@@ -11,9 +11,12 @@
 - simulate_tx: eth_call + gas + call trace with asset changes where the RPC serves it
 - explain_tx: decoded calldata and one plain sentence, no AI
 - risk_check: verdict pass / warn / block, fail closed, writes a public record
-- prepare_tx: risk check + signing link valid 30 minutes; none if blocked; with safe it enforces the agent policy
-- agent_wallet_plan: Safe 1-of-2 (owner + agent) via the official Safe v1.4.1 factory
-- set_policy / get_policy: spend caps signed by the owner, enforced by the gateway
+- prepare_tx: risk check + signing link valid 30 minutes; none if blocked
+- agent_wallet_plan: Safe owned only by the human + one owner tx enabling the canonical Safe AllowanceModule with an allowance for the agent key (on-chain limit)
+- get_allowance: agents, limit, spent, left, next reset of a Safe
+- allowance_transfer: agent transfer within its allowance; returns the tx the agent signs itself, blocked above the limit
+- crosscheck_chains: two independent RPCs and an explorer per chain, block hash and code hash match status
+- batch_risk_check: paid per call via x402, up to 20 risk checks (listed only when paid calls are on)
 - get_record, about
 
 ## Rules for agents
@@ -26,11 +29,20 @@
 - https://onrecordapp.xyz/ : live demo
 - https://onrecordapp.xyz/record : public feed of verdicts and hourly digests
 - https://onrecordapp.xyz/verify : recompute a record hash in the browser
-- https://onrecordapp.xyz/wallets : create an agent Safe, set a policy, look up a Safe
+- https://onrecordapp.xyz/wallets : create an agent Safe with an on-chain limit, look up a Safe
 - https://onrecordapp.xyz/developers : connect guides, playground, live tool list
 - https://onrecordapp.xyz/docs : rules, formats, limits
 - https://onrecordapp.xyz/token : token role (posted at launch)
+- https://onrecordapp.xyz/burns : token transfers to the zero or dead address
 - https://onrecordapp.xyz/transparency : contracts, data sources, what is stored
 
+## Paid calls (x402)
+Free tools stay free within 60 requests a minute. batch_risk_check and calls above the limit answer HTTP 402 with {"x402Version":1,"accepts":[...]} when paid calls are on. Pay payTo on chain, then repeat with header X-PAYMENT = base64({"x402Version":1,"scheme":"onchain-tx","network":"...","payload":{"txHash":"0x..."}}). Terms: https://onrecordapp.xyz/api/v1/x402
+
+## Verification
+- Hourly digests can be anchored on Elysium: https://onrecordapp.xyz/api/v1/anchor
+- Cross-check of chain reads: https://onrecordapp.xyz/api/v1/crosscheck
+- Burns read from the chain: https://onrecordapp.xyz/api/v1/burns
+
 ## Limits
-Simulation is a snapshot of the latest block. No call traces on Elysium yet. A pass is not a guarantee. Agent caps live in the gateway, not on chain. Not live: swaps, private sends, copy trading, on-chain cap module, on-chain digest anchor.
+Simulation is a snapshot of the latest block. No call traces on Elysium yet. A pass is not a guarantee. Agent limits are enforced on chain by the Safe AllowanceModule; the agent can only make plain transfers within them. Not live: swaps, private sends, copy trading, fee sharing with holders.

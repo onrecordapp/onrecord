@@ -3,8 +3,10 @@ const B = (process.argv[2] || 'http://localhost:8788').replace(/\/$/, '');
 let pass = 0, fail = 0; const fails = [];
 const ok = (name, cond, info = '') => { if (cond) { pass++; console.log('PASS', name, info); } else { fail++; fails.push(name); console.log('FAIL', name, info); } };
 let id = 1;
-const _f = globalThis.fetch;
-globalThis.fetch = async (u, o) => { for (let i = 0; i < 4; i++) { const r = await _f(u, o); if (r.status !== 429) return r; await new Promise(z => setTimeout(z, 20000)); } return _f(u, o); };
+const _f0 = globalThis.fetch;
+const PK = process.env.PREVIEW_KEY_FILE ? (await import('node:fs')).readFileSync(process.env.PREVIEW_KEY_FILE, 'utf8').trim() : '';
+const _f = (u, o = {}) => PK && String(u).startsWith(B) ? _f0(u, { ...o, headers: { ...(o.headers || {}), 'x-onrecord-preview': PK } }) : _f0(u, o);
+globalThis.fetch = async (u, o) => { for (let i = 0; i < 4; i++) { const r = await _f(u, o); if (r.status !== 429 && r.status !== 402) return r; await new Promise(z => setTimeout(z, 20000)); } return _f(u, o); };
 async function mcp(method, params) {
   const r = await fetch(B + '/mcp', { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' }, body: JSON.stringify({ jsonrpc: '2.0', id: id++, method, params }) });
   return r.json();
@@ -46,8 +48,8 @@ for (const [k, c] of Object.entries(CH)) {
   const ex = await tool('explain_tx', { chain: k, to: c.addr, data: '0x095ea7b3000000000000000000000000000000000022d473030f116ddee9f6b43ac78ba3ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff' }); ok(`explain_tx ${k}`, !ex.isError && ex.structuredContent.plain, ex.structuredContent?.plain);
   const rc = await tool('risk_check', { chain: k, to: '0x000000000000000000000000000000000000dEaD', value: '0.001' }); ok(`risk_check ${k}`, !rc.isError && ['pass', 'warn', 'block'].includes(rc.structuredContent.verdict), rc.structuredContent?.verdict + ' ' + (rc.structuredContent?.rules || []).map(r => r.id).join(','));
   const pr = await tool('prepare_tx', { chain: k, to: '0x000000000000000000000000000000000000dEaD', value: '0.001' }); ok(`prepare_tx ${k}`, !pr.isError && (pr.structuredContent.sign_url || pr.structuredContent.verdict === 'block'), pr.structuredContent?.verdict + ' ' + (pr.structuredContent?.sign_url || '').slice(0, 60));
-  const aw = await tool('agent_wallet_plan', { chain: k, owner: '0x4444444444444444444444444444444444444444', agent: '0x5555555555555555555555555555555555555556' }); ok(`agent_wallet_plan ${k}`, !aw.isError && /^0x[0-9a-f]{40}$/.test(aw.structuredContent.predicted_safe || ''), aw.structuredContent?.predicted_safe);
-  const gp = await tool('get_policy', { chain: k, safe: aw.structuredContent?.predicted_safe || c.addr }); ok(`get_policy ${k}`, !gp.isError);
+  const aw = await tool('agent_wallet_plan', { chain: k, owner: '0x4444444444444444444444444444444444444444', agent: '0x5555555555555555555555555555555555555556', limit: '0.1' }); ok(`agent_wallet_plan ${k}`, !aw.isError && /^0x[0-9a-f]{40}$/.test(aw.structuredContent.predicted_safe || ''), aw.structuredContent?.predicted_safe);
+  const ga = await tool('get_allowance', { chain: k, safe: c.addr }); ok(`get_allowance ${k}`, !ga.isError);
 }
 // rules
 const eoa = await tool('risk_check', { chain: 'base', token: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913', to: '0x000000000000000000000000000000000000bEEF', amount: '10', action: 'approve' });
@@ -56,8 +58,8 @@ const self = await tool('risk_check', { chain: 'ethereum', token: '0xA0b86991c62
 ok('rule token_to_itself -> block', self.structuredContent?.rules?.some(r => r.id === 'token_to_itself'));
 const pepe = await tool('risk_check', { chain: 'ethereum', token: '0x6982508145454Ce325dDbE47a25d4ec3d2311933', to: '0x000000000022D473030F116dDEE9F6B43aC78BA3', amount: '1000', action: 'approve' });
 ok('transfer simulation on a token', (pepe.structuredContent?.layers?.transfer_sim || []).length > 0, JSON.stringify(pepe.structuredContent?.layers?.transfer_sim));
-const sp = await tool('set_policy', { chain: 'base', safe: '0x4444444444444444444444444444444444444444', agent: '0x5555555555555555555555555555555555555556', per_tx: '0.1', daily: '0.5' });
-ok('set_policy returns message to sign', sp.structuredContent?.status === 'needs_owner_signature');
+const at = await tool('allowance_transfer', { chain: 'base', safe: '0x4e1DCf7AD4e460CfD30791CCC4F9c8a4f820ec67', agent: '0x5555555555555555555555555555555555555556', to: '0x000000000000000000000000000000000000bEEF', amount: '0.01' });
+ok('allowance_transfer on a non-Safe -> error', at.isError === true, at.content?.[0]?.text);
 const bad = await tool('get_balance', { chain: 'solana', address: '0x0' }); ok('bad input isError', bad.isError === true);
 
 // REST

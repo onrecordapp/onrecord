@@ -3,7 +3,7 @@
 <link rel="canonical" href="https://onrecordapp.xyz/record"><link rel="icon" href="/img/favicon.png" type="image/png"><link rel="apple-touch-icon" href="/img/icon-180.png">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Onrecord"><meta property="og:title" content="Record: every verdict Onrecord has issued"><meta property="og:description" content="Public feed of simulations and risk verdicts with hashes, chained hourly digests and signed transaction matches."><meta property="og:url" content="https://onrecordapp.xyz/record"><meta property="og:image" content="https://onrecordapp.xyz/img/og.jpg">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content="@onrecordapp"><meta name="twitter:image" content="https://onrecordapp.xyz/img/og.jpg">
-<link rel="preload" href="/fonts/geist.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/css/site.css?v=4">
+<link rel="preload" href="/fonts/geist.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/css/site.css?v=5">
 </head><body data-page="record">
 <header class="nav"><div class="wrap">
   <a class="brand" href="/"><span class="mark"><i></i></span>onrecord</a>
@@ -30,8 +30,8 @@
     <table class="feed"><thead><tr><th>Time</th><th>Chain</th><th>Verdict</th><th class="hide-m">What</th><th>Hash</th></tr></thead><tbody id="feed"><tr><td colspan="5" class="muted">Loading…</td></tr></tbody></table>
     <div class="row out"><button class="btn ghost sm" id="more">Older</button><span class="muted small" id="feed-note"></span></div>
     <div class="block out" id="dig">
-      <h3>Hourly digests</h3><p class="sub">digest = sha256(previous digest : hour : count : root). The root is the sha256 of that hour's record hashes, in order, one per line.</p>
-      <table class="feed"><thead><tr><th>Hour</th><th>Records</th><th>Digest</th><th class="hide-m">Previous</th></tr></thead><tbody id="digests"><tr><td colspan="4" class="muted">Loading…</td></tr></tbody></table>
+      <h3>Hourly digests</h3><p class="sub">digest = sha256(previous digest : hour : count : root). The root is the sha256 of that hour's record hashes, in order, one per line. <span id="anc-line"></span></p>
+      <table class="feed"><thead><tr><th>Hour</th><th>Records</th><th>Digest</th><th class="hide-m">Previous</th><th>On chain</th></tr></thead><tbody id="digests"><tr><td colspan="5" class="muted">Loading…</td></tr></tbody></table>
     </div>
   </div>
   <div id="rec-one" hidden>
@@ -41,6 +41,6 @@
   </div>
 </main>
 
-<footer><div class="wrap"><a class="brand" href="/"><span class="mark"><i></i></span>onrecord</a><nav><a href="/docs">Docs</a><a href="/developers">Developers</a><a href="/record">Record</a><a href="/verify">Verify</a><a href="/token">Token</a><a href="/transparency">Transparency</a><a href="/terms">Terms</a><a href="https://x.com/onrecordapp" rel="noopener" target="_blank">X</a><a href="https://github.com/onrecordapp/onrecord" rel="noopener" target="_blank">GitHub</a></nav></div></footer>
+<footer><div class="wrap"><a class="brand" href="/"><span class="mark"><i></i></span>onrecord</a><nav><a href="/docs">Docs</a><a href="/developers">Developers</a><a href="/record">Record</a><a href="/verify">Verify</a><a href="/token">Token</a><a href="/burns">Burns</a><a href="/transparency">Transparency</a><a href="/terms">Terms</a><a href="https://x.com/onrecordapp" rel="noopener" target="_blank">X</a><a href="https://github.com/onrecordapp/onrecord" rel="noopener" target="_blank">GitHub</a></nav></div></footer>
 <div class="toast" id="toast">Copied</div>
-<script src="/js/app.js?v=6" defer></script></body></html>
+<script src="/js/app.js?v=7" defer></script></body></html>

@@ -18,7 +18,7 @@ const TRUSTED = new Set([SAFE.factory, SAFE.singleton, SAFE.singletonL2, SAFE.fa
 
 export const RULES = {
   check_incomplete: 'block', known_bad_address: 'block', approval_to_eoa: 'block', token_to_itself: 'block', transfer_blocked: 'block',
-  policy_missing: 'block', policy_expired: 'block', policy_target_not_allowed: 'block', policy_tx_cap: 'block', policy_daily_cap: 'block',
+  allowance_exceeded: 'block', allowance_missing: 'block', module_not_enabled: 'block', agent_is_owner: 'block', policy_missing: 'block', policy_expired: 'block', policy_target_not_allowed: 'block', policy_tx_cap: 'block', policy_daily_cap: 'block',
   would_revert: 'warn', unlimited_approval: 'warn', approval_for_all: 'warn', unverified_contract: 'warn', upgradeable_proxy: 'warn', owner_privileges: 'warn',
   fresh_contract: 'warn', transfer_tax: 'warn', most_of_balance: 'warn', burn_recipient: 'warn', data_to_eoa: 'warn', verification_unknown: 'warn', age_unknown: 'warn',
 };

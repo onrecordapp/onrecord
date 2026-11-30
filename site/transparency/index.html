@@ -3,7 +3,7 @@
 <link rel="canonical" href="https://onrecordapp.xyz/transparency"><link rel="icon" href="/img/favicon.png" type="image/png"><link rel="apple-touch-icon" href="/img/icon-180.png">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Onrecord"><meta property="og:title" content="Transparency"><meta property="og:description" content="What runs where, which contracts we use, what we store and what we never touch."><meta property="og:url" content="https://onrecordapp.xyz/transparency"><meta property="og:image" content="https://onrecordapp.xyz/img/og.jpg">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content="@onrecordapp"><meta name="twitter:image" content="https://onrecordapp.xyz/img/og.jpg">
-<link rel="preload" href="/fonts/geist.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/css/site.css?v=4">
+<link rel="preload" href="/fonts/geist.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/css/site.css?v=5">
 </head><body data-page="transparency">
 <header class="nav"><div class="wrap">
   <a class="brand" href="/"><span class="mark"><i></i></span>onrecord</a>
@@ -15,7 +15,7 @@
   <div class="page-head"><p class="num">Transparency</p><h1>What runs, and where.</h1><p>Everything Onrecord does, the contracts it points to and what it keeps. The live list below is read from our own config endpoint.</p></div>
   <div class="block">
     <h3>Keys and funds</h3>
-    <ul class="chk"><li><b class="amber">·</b>We never ask for, receive or store private keys or seed phrases.</li><li><b class="amber">·</b>We never sign or send transactions. Signing links open your own wallet.</li><li><b class="amber">·</b>We hold no funds and deploy no custom contracts. Agent wallets are official Safe contracts that you create.</li></ul>
+    <ul class="chk"><li><b class="amber">·</b>We never ask for, receive or store private keys or seed phrases.</li><li><b class="amber">·</b>We never sign or send transactions. Signing links open your own wallet.</li><li><b class="amber">·</b>We hold no funds. Agent wallets are official Safe contracts that you create.</li><li><b class="amber">·</b>The one custom contract is the digest anchor: it stores hourly digests, accepts no funds and can move nothing. <a href="/contracts/OnrecordAnchor.sol" target="_blank" rel="noopener">Source</a>.</li></ul>
   </div>
   <div class="block">
     <h3>Contracts we use</h3><p class="sub">The same canonical addresses on every supported chain.</p>
@@ -24,12 +24,16 @@
     <div class="out" id="tr-out"></div>
   </div>
   <div class="block">
+    <h3>Digest anchor</h3><p class="sub">Live status of the on-chain digest contract.</p>
+    <dl class="kv2" id="tr-anc"><dt>Status</dt><dd>Reading…</dd></dl>
+  </div>
+  <div class="block">
     <h3>Chains and data sources</h3><p class="sub">Public RPC endpoints with fallbacks, Sourcify for verified source, the Elysium explorer, a public signature database and a community scam-address list.</p>
     <table class="feed"><thead><tr><th>Chain</th><th>Id</th><th>Trace</th><th class="hide-m">Explorer</th></tr></thead><tbody id="tr-chains"></tbody></table>
   </div>
   <div class="block">
     <h3>What we store</h3>
-    <ul class="chk"><li><b class="amber">·</b>Records: time, chain, target, request hash, verdict, rule ids, a one-line explanation, and the tx hash if you attach one.</li><li><b class="amber">·</b>Signing links for 30 minutes and agent policies until they expire.</li><li><b class="amber">·</b>IP addresses only as rate-limit counters that are dropped after two minutes.</li></ul>
+    <ul class="chk"><li><b class="amber">·</b>Records: time, chain, target, request hash, verdict, rule ids, a one-line explanation, and the tx hash if you attach one.</li><li><b class="amber">·</b>Signing links for 30 minutes. Agent limits are stored on chain in your Safe's AllowanceModule, not by us.</li><li><b class="amber">·</b>IP addresses only as rate-limit counters that are dropped after two minutes.</li></ul>
   </div>
   <div class="block">
     <h3>Code</h3><p class="sub">Gateway, rules and site are open source.</p>
@@ -40,6 +44,6 @@
   </div>
 </main>
 
-<footer><div class="wrap"><a class="brand" href="/"><span class="mark"><i></i></span>onrecord</a><nav><a href="/docs">Docs</a><a href="/developers">Developers</a><a href="/record">Record</a><a href="/verify">Verify</a><a href="/token">Token</a><a href="/transparency">Transparency</a><a href="/terms">Terms</a><a href="https://x.com/onrecordapp" rel="noopener" target="_blank">X</a><a href="https://github.com/onrecordapp/onrecord" rel="noopener" target="_blank">GitHub</a></nav></div></footer>
+<footer><div class="wrap"><a class="brand" href="/"><span class="mark"><i></i></span>onrecord</a><nav><a href="/docs">Docs</a><a href="/developers">Developers</a><a href="/record">Record</a><a href="/verify">Verify</a><a href="/token">Token</a><a href="/burns">Burns</a><a href="/transparency">Transparency</a><a href="/terms">Terms</a><a href="https://x.com/onrecordapp" rel="noopener" target="_blank">X</a><a href="https://github.com/onrecordapp/onrecord" rel="noopener" target="_blank">GitHub</a></nav></div></footer>
 <div class="toast" id="toast">Copied</div>
-<script src="/js/app.js?v=6" defer></script></body></html>
+<script src="/js/app.js?v=7" defer></script></body></html>

@@ -14,6 +14,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const short = a => a ? a.slice(0, 6) + '…' + a.slice(-4) : '';
 const isAddr = a => /^0x[0-9a-fA-F]{40}$/.test(a || '');
 const ago = ts => { const s = Math.max(0, Math.floor(Date.now() / 1000 - ts)); if (s < 60) return s + ' s ago'; if (s < 3600) return Math.floor(s / 60) + ' min ago'; if (s < 86400) return Math.floor(s / 3600) + ' h ago'; return Math.floor(s / 86400) + ' d ago'; };
+const amt = (s, d) => { const [i, f = ''] = String(s).split('.'); const t = f.slice(0, d).replace(/0+$/, ''); return t ? i + '.' + t : i; };
 const iso = ts => new Date(ts * 1000).toISOString().replace('.000', '');
 
 async function api(path, body) {
@@ -150,12 +151,18 @@ const pages = {
     $('#f-src').addEventListener('change', () => load(false));
     $('#more').addEventListener('click', () => load(true));
     api('/stats').then(s => { $('#st-total').textContent = s.total.toLocaleString('en-US'); ['pass', 'warn', 'block'].forEach(v => $('#st-' + v).textContent = (s.by_verdict[v] || 0).toLocaleString('en-US')); }).catch(() => { });
-    api('/digests?limit=24').then(j => { $('#digests').innerHTML = j.digests.map(d => `<tr><td title="${esc(iso(d.hour_start))}">Hour #${esc(d.hour)} · closed ${esc(ago(d.hour_start + 3600))}</td><td>${esc(d.count)}</td><td class="mono small">${esc(d.digest.slice(0, 16))}…</td><td class="mono small hide-m">${esc(d.prev.slice(0, 16))}…</td></tr>`).join('') || '<tr><td colspan="4" class="muted">The first digest closes at the end of the first hour with records.</td></tr>'; }).catch(e => { $('#digests').innerHTML = `<tr><td colspan="4" class="muted">${esc(e.message)}</td></tr>`; });
+    api('/digests?limit=24').then(j => {
+      const an = j.anchor;
+      $('#anc-line').innerHTML = an ? `Digests are written to <a href="${esc(an.contract_url)}" target="_blank" rel="noopener">the anchor contract</a> on ${esc(an.chain_name)}.` : 'Not written on chain yet; recompute any digest on <a href="/verify">Verify</a>.';
+      const cell = d => !an ? '<span class="muted small">off-chain</span>' : d.anchor_ok === 1 ? `<a class="small" href="${esc(an.tx_url + d.anchor_tx)}" target="_blank" rel="noopener">tx ${esc(d.anchor_tx.slice(0, 10))}…</a>` : d.anchor_ok === 0 && d.anchor_tx ? `<a class="small err" href="${esc(an.tx_url + d.anchor_tx)}" target="_blank" rel="noopener">mismatch</a>` : String(d.anchor_tx || '').startsWith('pending:') ? '<span class="muted small">pending</span>' : an.last_anchored_hour && d.hour < an.last_anchored_hour ? '<span class="muted small">covered by a later hour</span>' : '<span class="muted small">not written yet</span>';
+      $('#digests').innerHTML = j.digests.map(d => `<tr><td title="${esc(iso(d.hour_start))}">Hour #${esc(d.hour)} · closed ${esc(ago(d.hour_start + 3600))}</td><td>${esc(d.count)}</td><td class="mono small">${esc(d.digest.slice(0, 16))}…</td><td class="mono small hide-m">${esc(d.prev.slice(0, 16))}…</td><td>${cell(d)}</td></tr>`).join('') || '<tr><td colspan="5" class="muted">The first digest closes at the end of the first hour with records.</td></tr>';
+    }).catch(e => { $('#digests').innerHTML = `<tr><td colspan="5" class="muted">${esc(e.message)}</td></tr>`; });
     load(false);
     setInterval(() => { if (!document.hidden && verdict === 'all' && !before) load(false); }, 15000);
   },
 
   async verify() {
+    crosscheckPanel(); anchorPanel();
     const run = async k => {
       k = (k || '').trim(); if (!k) return;
       const out = $('#v-out'); out.hidden = false; $('#v-checks').innerHTML = '<li class="muted">Checking…</li>'; $('#v-kv').innerHTML = ''; $('#v-body').textContent = '';
@@ -232,54 +239,58 @@ const pages = {
 
   async wallets() {
     let acct = null, plan = null;
+    const out = $('#w-out');
     const connect = async () => { acct = await W.connect(); $('#w-acct').textContent = 'Owner ' + short(acct); return acct; };
-    $('#w-connect').addEventListener('click', async () => { try { await connect(); } catch (e) { note($('#w-out'), werr(e), 'err'); } });
+    const link = (chain, h) => `<a href="${esc(CHAINS[chain].explorer)}/tx/${esc(h)}" target="_blank" rel="noopener">${esc(short(h))}</a>`;
+    $('#w-connect').addEventListener('click', async () => { try { await connect(); } catch (e) { note(out, werr(e), 'err'); } });
     $('#w-plan').addEventListener('click', async () => {
-      const agent = $('#w-agent').value.trim();
-      if (!isAddr(agent)) return note($('#w-out'), 'Enter the agent address (0x and 40 hex characters).', 'err');
+      const agent = $('#w-agent').value.trim(), safe = $('#w-safe').value.trim();
+      if (!isAddr(agent)) return note(out, 'Enter the agent address (0x and 40 hex characters).', 'err');
+      if (safe && !isAddr(safe)) return note(out, 'The existing Safe address is not valid.', 'err');
       try {
         if (!acct) await connect();
-        if (agent.toLowerCase() === acct) return note($('#w-out'), 'The agent must be a different address from your wallet.', 'err');
-        note($('#w-out'), 'Planning and simulating…');
-        plan = await api('/agent_wallet_plan', { chain: $('#w-chain').value, owner: acct, agent });
-        $('#w-out').innerHTML = `<dl class="kv2"><dt>Predicted Safe</dt><dd>${esc(plan.predicted_safe || 'unknown')}</dd><dt>Owners</dt><dd>${plan.owners.map(esc).join('<br>')}</dd><dt>Threshold</dt><dd>1 of 2</dd><dt>Factory</dt><dd>${esc(plan.factory)} (Safe v${esc(plan.safe_version)})</dd><dt>Verdict</dt><dd>${vpill(plan.verdict)} <a href="/record/${esc(plan.record.id)}">record</a></dd></dl>`;
-        $('#w-create').hidden = plan.verdict === 'block';
-        $('#p-chain').value = $('#w-chain').value; $('#p-safe').value = plan.predicted_safe || ''; $('#p-agent').value = agent;
-      } catch (e) { note($('#w-out'), werr(e), 'err'); }
+        if (agent.toLowerCase() === acct) return note(out, 'The agent must be a different address from your wallet.', 'err');
+        note(out, 'Planning and simulating…');
+        const body = { chain: $('#w-chain').value, owner: acct, agent, limit: $('#w-limit').value.trim(), token: $('#w-token').value.trim() || 'native', reset_hours: Number($('#w-reset').value) };
+        if (safe) body.safe = safe;
+        plan = await api('/agent_wallet_plan', body);
+        const s = plan.predicted_safe || plan.safe, rec = plan.create ? plan.create.record : plan.record, v = plan.create ? plan.create.verdict : plan.verdict;
+        out.innerHTML = `<dl class="kv2"><dt>${plan.step === 'create' ? 'Predicted Safe' : 'Safe'}</dt><dd class="mono">${esc(s)}</dd><dt>Owner</dt><dd class="mono">${esc(plan.owner)} (only owner, 1 of 1)</dd><dt>Agent</dt><dd class="mono">${esc(plan.agent)} (module delegate, not an owner)</dd><dt>Limit</dt><dd>${esc(plan.limit.amount)} ${esc(plan.limit.symbol)} ${plan.limit.reset_hours ? 'every ' + esc(plan.limit.reset_hours) + ' h' : 'one-time'}</dd><dt>AllowanceModule</dt><dd class="mono">${esc(plan.module)}</dd><dt>Check</dt><dd>${vpill(v)} <a href="/record/${esc(rec.id)}">record</a></dd></dl><p class="muted small out">${esc(plan.why)}</p>`;
+        $('#w-create').hidden = plan.step !== 'create' || v === 'block';
+        $('#w-config').hidden = v === 'block';
+      } catch (e) { note(out, werr(e), 'err'); }
     });
     $('#w-create').addEventListener('click', async () => {
       try {
         await W.chain(plan.chain);
-        const h = await W.send(plan.tx, acct);
-        const s = await api(`/records/${plan.record.id}/submitted`, { tx_hash: h }).catch(() => ({ status: 'sent' }));
-        $('#w-out').insertAdjacentHTML('beforeend', `<p class="note okk">Creation sent: <a href="${esc(CHAINS[plan.chain].explorer)}/tx/${esc(h)}" target="_blank" rel="noopener">${esc(short(h))}</a> (${esc(s.status)}). When it confirms, fund the Safe and set the policy below.</p>`);
-      } catch (e) { note($('#w-out'), werr(e), 'err'); }
+        const h = await W.send(plan.create.tx, acct);
+        const s = await api(`/records/${plan.create.record.id}/submitted`, { tx_hash: h }).catch(() => ({ status: 'sent' }));
+        out.insertAdjacentHTML('beforeend', `<p class="note okk">Creation sent: ${link(plan.chain, h)} (${esc(s.status)}). When it confirms, press 2 to turn on the limit.</p>`);
+      } catch (e) { note(out, werr(e), 'err'); }
     });
-    $('#p-sign').addEventListener('click', async () => {
-      const out = $('#p-out');
-      const body = { chain: $('#p-chain').value, safe: $('#p-safe').value.trim(), agent: $('#p-agent').value.trim(), per_tx: $('#p-tx').value.trim(), daily: $('#p-day').value.trim(), allow: $('#p-allow').value.split(',').map(s => s.trim()).filter(Boolean), expires: Math.floor(Date.now() / 1000) + Math.round(Number($('#p-days').value || 30) * 86400) };
-      if (!isAddr(body.safe) || !isAddr(body.agent)) return note(out, 'Enter the Safe and agent addresses.', 'err');
+    $('#w-config').addEventListener('click', async () => {
       try {
-        const sf = await api(`/safe?chain=${body.chain}&safe=${body.safe}`);
-        if (!sf.deployed || !sf.is_safe) return note(out, `No Safe at this address on ${CHAINS[body.chain].name} yet. Create it first, then set the policy.`, 'err');
-        const m = await api('/policy', body);
-        if (!acct) await connect();
-        note(out, 'Sign the message in your wallet. It costs no gas.');
-        const sig = await W.sign(m.message, acct);
-        const r = await api('/policy', { ...body, expires: m.expires, nonce: m.nonce, signature: sig });
-        out.innerHTML = `<p class="note okk">Policy active. Per transaction ${esc(r.policy.policy.per_tx)}, per 24 h ${esc(r.policy.policy.daily)}, enforced by the gateway.</p>`;
+        const safe = plan.predicted_safe || plan.safe;
+        const st = await api(`/safe?chain=${plan.chain}&safe=${safe}`);
+        if (!st.deployed) return out.insertAdjacentHTML('beforeend', '<p class="note err">The Safe does not exist yet. Wait until the creation confirms, then press 2 again.</p>');
+        const tx = plan.step === 'create' ? plan.configure.tx : plan.tx;
+        await W.chain(plan.chain);
+        const h = await W.send(tx, acct);
+        out.insertAdjacentHTML('beforeend', `<p class="note okk">Limit transaction sent: ${link(plan.chain, h)}. Look up the Safe below to see the allowance once it confirms.</p>`);
+        $('#l-chain').value = plan.chain; $('#l-safe').value = safe;
       } catch (e) { note(out, werr(e), 'err'); }
     });
     $('#l-go').addEventListener('click', async () => {
-      const out = $('#l-out'); const safe = $('#l-safe').value.trim(); const chain = $('#l-chain').value;
-      if (!isAddr(safe)) return note(out, 'Enter a Safe address.', 'err');
-      note(out, 'Reading the chain…');
+      const o = $('#l-out'); const safe = $('#l-safe').value.trim(); const chain = $('#l-chain').value;
+      if (!isAddr(safe)) return note(o, 'Enter a Safe address.', 'err');
+      note(o, 'Reading the chain…');
       try {
-        const [s, p] = await Promise.all([api(`/safe?chain=${chain}&safe=${safe}`), api(`/policy?chain=${chain}&safe=${safe}`)]);
-        if (!s.deployed) return note(out, 'No contract at this address on ' + CHAINS[chain].name + '.', 'err');
-        if (!s.is_safe) return note(out, 'This address is a contract but not a Safe.', 'err');
-        out.innerHTML = `<dl class="kv2"><dt>Version</dt><dd>${esc(s.version)}</dd><dt>Owners</dt><dd>${s.owners.map(esc).join('<br>')}</dd><dt>Threshold</dt><dd>${esc(s.threshold)} of ${s.owners.length}</dd><dt>Nonce</dt><dd>${esc(s.nonce)}</dd><dt>Balance</dt><dd>${esc(s.balance)}</dd><dt>Policy</dt><dd>${p.policy ? `per tx ${esc(p.policy.per_tx)}, per 24 h ${esc(p.policy.daily)}, used ${esc(p.usage_24h)}${p.policy.expired ? ' (expired)' : ''}` : 'none set'}</dd><dt>Explorer</dt><dd><a href="${esc(s.explorer)}" target="_blank" rel="noopener">open</a></dd></dl>`;
-      } catch (e) { note(out, e.message, 'err'); }
+        const [s, a] = await Promise.all([api(`/safe?chain=${chain}&safe=${safe}`), api(`/allowance?chain=${chain}&safe=${safe}`)]);
+        if (!s.deployed) return note(o, 'No contract at this address on ' + CHAINS[chain].name + '.', 'err');
+        if (!s.is_safe) return note(o, 'This address is a contract but not a Safe.', 'err');
+        const ag = !a.module_enabled ? 'AllowanceModule not enabled: no agent can spend without an owner signature.' : a.delegates.length ? a.delegates.map(d => `<span class="mono">${esc(short(d.agent))}</span>${d.is_owner ? ' <b class="err">is also an owner, limit does not bind</b>' : ''}: ` + (d.allowances.map(x => `${esc(x.left)} of ${esc(x.limit)} ${esc(x.symbol)} left${x.reset_hours ? ', resets every ' + esc(x.reset_hours) + ' h' : ''}`).join('; ') || 'no allowance')).join('<br>') : 'Module enabled, no agents.';
+        o.innerHTML = `<dl class="kv2"><dt>Version</dt><dd>${esc(s.version)}</dd><dt>Owners</dt><dd>${s.owners.map(esc).join('<br>')}</dd><dt>Threshold</dt><dd>${esc(s.threshold)} of ${s.owners.length}</dd><dt>Balance</dt><dd>${esc(s.balance)}</dd><dt>Agents</dt><dd>${a.module_enabled ? ag : esc(ag)}</dd></dl>`;
+      } catch (e) { note(o, e.message, 'err'); }
     });
   },
 
@@ -293,12 +304,22 @@ const pages = {
     };
     $('#t-go').addEventListener('click', async () => { note($('#t-out'), 'Simulating on the latest block…'); try { show(await api('/risk_check', body())); } catch (e) { note($('#t-out'), e.message, 'err'); } });
     $('#t-prep').addEventListener('click', async () => { note($('#t-out'), 'Simulating on the latest block…'); try { const d = await api('/prepare', body()); show(d, d.sign_url); } catch (e) { note($('#t-out'), e.message, 'err'); } });
+    api('/x402').then(x => {
+      $('#x4-kv').innerHTML = x.enabled ? x.accepts.map(a => `<dt>${esc(a.asset === 'native' ? 'Native (' + a.extra.symbol + ')' : a.scheme === 'exact' ? 'x402 exact (' + a.network + ')' : 'Token')}</dt><dd>${esc(a.extra.price || a.maxAmountRequired)} per call${a.extra.discount_bps ? ' · ' + (a.extra.discount_bps / 100) + '% discount' : ''} · pay to <span class="mono">${esc(short(a.payTo))}</span> on ${esc(a.network)}</dd>`).join('') : `<dt>Status</dt><dd>${esc(x.note)}</dd>`;
+    }).catch(e => { $('#x4-kv').innerHTML = `<dt>Error</dt><dd>${esc(e.message)}</dd>`; });
     api('/tools').then(j => { $('#toolgrid').innerHTML = j.tools.map(t => `<div><b>${esc(t.name)}</b><p>${esc(t.description)}</p></div>`).join(''); }).catch(e => { $('#toolgrid').innerHTML = `<div><p>${esc(e.message)}</p></div>`; });
     api('/chains').then(j => { $('#status-rows').innerHTML = j.chains.map(c => `<tr><td><span class="live${c.ok ? '' : ' off'}"></span>${esc(c.name)}</td><td>${esc(c.id)}</td><td class="mono">${c.block ? Number(c.block).toLocaleString('en-US') : '—'}</td><td class="mono hide-m">${esc(c.gas_gwei ?? '—')}</td><td>${c.trace ? 'yes' : 'not yet'}</td></tr>`).join(''); }).catch(() => { });
   },
 
   async token() {
     let acct = null;
+    Promise.all([api('/config'), api('/x402').catch(() => ({ enabled: false }))]).then(([c, x]) => {
+      const tok = (x.accepts || []).find(a => a.asset !== 'native' && a.scheme === 'onchain-tx'), nat = (x.accepts || []).find(a => a.asset === 'native');
+      const rows = [['Contract', c.token && c.token.address ? c.token.address : 'Posted at launch'], ['Holder tier', c.features.holder_tier ? `Active: hold at least ${c.token.tier_min} to get ${c.limits.holder_requests_per_minute} requests a minute` : 'Opens when the token is live'],
+        ['Pay per call in HYPE', nat ? nat.extra.price + ' per call' : 'Not on yet'], ['Pay per call in the token', tok ? tok.extra.price + ' per call' + (tok.extra.discount_bps ? ` (${tok.extra.discount_bps / 100}% below the HYPE price)` : '') : 'Not on yet'], ['Fee share to holders', 'None']];
+      $('#tok-kv').innerHTML = rows.map(([a, b]) => `<dt>${esc(a)}</dt><dd${/^0x/.test(b) ? ' class="mono"' : ''}>${esc(b)}</dd>`).join('');
+      if (c.token && c.token.address) $('#ca').textContent = c.token.address;
+    }).catch(e => { $('#tok-kv').innerHTML = `<dt>Error</dt><dd>${esc(e.message)}</dd>`; });
     $('#tier-go').addEventListener('click', async () => {
       const out = $('#tier-out');
       try {
@@ -312,10 +333,22 @@ const pages = {
     });
   },
 
+  async burns() {
+    try {
+      const b = await api('/burns');
+      if (!b.enabled) { ['#b-count', '#b-total', '#b-direct', '#b-head'].forEach(k => $(k).textContent = '—'); $('#b-rows').innerHTML = '<tr><td colspan="5" class="muted">The token is not live yet. Once its contract is set, every transfer to the zero or dead address appears here with its transaction.</td></tr>'; return; }
+      const sym = b.symbol ? ' ' + b.symbol : '';
+      $('#b-count').textContent = b.count.toLocaleString('en-US'); $('#b-total').textContent = amt(b.total, 2) + sym; $('#b-direct').textContent = amt(b.total_via_burn, 2) + sym; $('#b-head').textContent = b.head.toLocaleString('en-US');
+      $('#b-rows').innerHTML = b.burns.map(x => `<tr><td title="${x.time ? esc(iso(x.time)) : ''}">${x.time ? esc(ago(x.time)) : '#' + esc(x.block)}</td><td class="mono">${esc(amt(x.amount, 4))}${esc(sym)}</td><td class="mono small hide-m">${esc(short(x.from))}</td><td class="small">${esc(x.method)}</td><td><a class="mono small" href="${esc(x.explorer)}" target="_blank" rel="noopener">${esc(x.tx.slice(0, 10))}…</a></td></tr>`).join('') || '<tr><td colspan="5" class="muted">No transfers to the zero or dead address yet.</td></tr>';
+      $('#b-rule').textContent = b.rule;
+    } catch (e) { $('#b-rows').innerHTML = `<tr><td colspan="5" class="muted">${esc(e.message)}</td></tr>`; }
+  },
+
   async transparency() {
+    api('/anchor').then(a => { $('#tr-anc').innerHTML = anchorRows(a); }).catch(e => { $('#tr-anc').innerHTML = `<dt>Error</dt><dd>${esc(e.message)}</dd>`; });
     try {
       const c = await api('/config');
-      $('#tr-safe').innerHTML = [['Safe factory v1.4.1', c.safe.factory], ['Safe singleton', c.safe.singleton], ['SafeL2 singleton', c.safe.singletonL2], ['Fallback handler', c.safe.fallbackHandler]].map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('');
+      $('#tr-safe').innerHTML = [['Safe factory v1.4.1', c.safe.factory], ['Safe singleton', c.safe.singleton], ['SafeL2 singleton', c.safe.singletonL2], ['Fallback handler', c.safe.fallbackHandler], ['AllowanceModule v0.1.1', c.safe.allowanceModule], ['MultiSendCallOnly v1.4.1', c.safe.multiSendCallOnly]].map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('');
       $('#tr-chains').innerHTML = c.chains.map(x => `<tr><td>${esc(x.name)}</td><td>${esc(x.id)}</td><td>${x.trace ? 'yes' : 'not yet'}</td><td class="hide-m"><a href="${esc(x.explorer)}" target="_blank" rel="noopener">${esc(x.explorer.replace('https://', ''))}</a></td></tr>`).join('');
       $('#tr-check').addEventListener('click', async () => {
         const out = $('#tr-out'); note(out, 'Reading code on every chain…');
@@ -325,6 +358,46 @@ const pages = {
     } catch (e) { $('#tr-safe').innerHTML = `<dt>Error</dt><dd>${esc(e.message)}</dd>`; }
   },
 };
+
+function anchorRows(a) {
+  if (!a.enabled) return `<dt>Status</dt><dd>${esc(a.note)}</dd>`;
+  const r = [['Status', 'Live on ' + a.chain + (a.mode === 'auto' ? ', written automatically every hour' : ', written by the owner wallet')], ['Contract', `<a class="mono" href="${esc(a.explorer)}" target="_blank" rel="noopener">${esc(a.contract)}</a>`, 1],
+    ['Owner', a.owner || '—'], ['Poster', a.poster || '—'], ['Last hour on chain', a.last_onchain_hour ? '#' + a.last_onchain_hour : 'none yet'], ['Hours anchored and matching', String(a.anchored_hours)], ['Pending', a.pending ? `Hour #${a.pending.hour} · ${a.pending.digest.slice(0, 16)}…` : 'nothing']];
+  return r.map(([k, v, raw]) => `<dt>${esc(k)}</dt><dd${/^0x/.test(v) ? ' class="mono"' : ''}>${raw ? v : esc(v)}</dd>`).join('');
+}
+
+function anchorPanel() {
+  let st = null;
+  const load = () => api('/anchor').then(a => { st = a; $('#anc-kv').innerHTML = anchorRows(a); $('#anc-act').hidden = !(a.enabled && a.mode !== 'auto' && a.pending); }).catch(e => { $('#anc-kv').innerHTML = `<dt>Error</dt><dd>${esc(e.message)}</dd>`; });
+  load();
+  $('#anc-go').addEventListener('click', async () => {
+    const out = $('#anc-out');
+    try {
+      if (!st || !st.pending) return note(out, 'Nothing pending.');
+      const acct = await W.connect();
+      const allowed = [st.owner, st.poster].filter(Boolean).map(x => x.toLowerCase());
+      if (allowed.length && !allowed.includes(acct)) return note(out, 'This wallet is not the owner or poster of the anchor contract.', 'err');
+      if (CHAINS[st.pending.tx.chain] && CHAINS[st.pending.tx.chain].id === st.chain_id) await W.chain(st.pending.tx.chain);
+      note(out, 'Confirm the transaction in your wallet. It writes hour #' + st.pending.hour + ' and moves no funds.');
+      const h = await W.send(st.pending.tx, acct);
+      note(out, 'Sent: ' + h + '. It shows here once the chain includes it.', 'okk'); setTimeout(load, 8000);
+    } catch (e) { note(out, werr(e), 'err'); }
+  });
+}
+
+function crosscheckPanel() {
+  const run = async fresh => {
+    $('#xc-note').textContent = 'Reading every chain…';
+    try {
+      const j = await api('/crosscheck' + (fresh ? '?t=' + Date.now() : ''));
+      const hs = h => h ? (typeof h === 'number' ? h.toLocaleString('en-US') : String(h).slice(0, 12) + '…') : '—';
+      $('#xc-rows').innerHTML = j.chains.map(c => !c.checks.length ? `<tr><td>${esc(c.name)}</td><td colspan="4" class="muted small">${esc(c.note || 'unavailable')}</td><td><b class="pill" data-v="warn">UNAVAILABLE</b></td></tr>` : c.checks.map((k, i) => `<tr>${i ? '<td></td>' : `<td>${esc(c.name)}<br><span class="muted small">${esc(c.sources.a)} · ${esc(c.sources.b)}</span></td>`}<td class="small">${esc(k.what)}</td><td class="mono small hide-m">${esc(hs(k.a))}</td><td class="mono small hide-m">${esc(hs(k.b))}</td><td class="mono small hide-m">${k.explorer_used ? esc(hs(k.explorer)) : '<span class="muted">—</span>'}</td><td><b class="pill" data-v="${k.match === null ? 'warn' : k.match ? 'pass' : 'block'}">${k.match === null ? 'NO ANSWER' : k.match ? 'MATCH' : 'MISMATCH'}</b></td></tr>`).join('')).join('');
+      $('#xc-note').textContent = (j.all_match ? 'All sources agree. ' : 'Some sources disagree or did not answer. ') + 'Read ' + ago(j.at) + '.';
+    } catch (e) { $('#xc-rows').innerHTML = `<tr><td colspan="6" class="muted">${esc(e.message)}</td></tr>`; $('#xc-note').textContent = 'Could not read right now.'; }
+  };
+  run(false);
+  $('#xc-go').addEventListener('click', () => run(true));
+}
 
 async function recordOne(id) {
   $('#rec-list').hidden = true; $('#rec-one').hidden = false;

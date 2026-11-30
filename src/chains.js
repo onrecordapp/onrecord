@@ -37,7 +37,7 @@ export const CHAINS = {
   },
   base: {
     key: 'base', id: 8453, name: 'Base', native: 'ETH', decimals: 18, blockTime: 2,
-    rpcs: ['https://base.drpc.org', 'https://mainnet.base.org', 'https://base-rpc.publicnode.com', 'https://1rpc.io/base'],
+    rpcs: ['https://base.drpc.org', 'https://mainnet.base.org', 'https://base-rpc.publicnode.com', 'https://1rpc.io/base', 'https://base.gateway.tenderly.co', 'https://base.meowrpc.com'],
     trace: ['https://base.drpc.org'],
     archive: ['https://base.drpc.org', 'https://base.gateway.tenderly.co', 'https://1rpc.io/base'],
     explorer: 'https://basescan.org',
@@ -103,5 +103,7 @@ export const SAFE = {
   singleton: '0x41675C099F32341bf84BFc5382aF534df5C7461a',
   singletonL2: '0x29fcB43b46531BcA003ddC8FCB67FFE91900C762',
   fallbackHandler: '0xfd0732Dc9E303f09fCEf3a7388Ad10A83459Ec99',
+  allowanceModule: '0xAA46724893dedD72658219405185Fb0Fc91e091C',
+  multiSendCallOnly: '0x9641d764fc13c8B624c04430C7356C1C7C8102e2',
 };
 export const MULTICALL3 = '0xcA11bde05977b3631167028862bE2a173976CA11';

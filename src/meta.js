@@ -2,7 +2,7 @@ import { rpc, rpcBatch, hexToBig } from './rpc.js';
 import { clean } from './util.js';
 
 const mem = new Map();
-function memo(key, ttlMs, fn) {
+export function memo(key, ttlMs, fn) {
   const hit = mem.get(key);
   if (hit && hit.exp > Date.now()) return hit.p;
   const p = Promise.resolve().then(fn).catch(e => { mem.delete(key); throw e; });
@@ -11,7 +11,7 @@ function memo(key, ttlMs, fn) {
   return p;
 }
 
-async function getJSON(url, ttl = 3600, timeout = 7000) {
+export async function getJSON(url, ttl = 3600, timeout = 7000) {
   const r = await fetch(url, { headers: { accept: 'application/json', 'user-agent': 'Mozilla/5.0 (compatible; onrecord/0.1)' }, cf: { cacheTtl: ttl, cacheEverything: true }, signal: AbortSignal.timeout(timeout) });
   if (r.status === 404) return { __404: true };
   if (!r.ok) throw new Error('http ' + r.status + ' ' + new URL(url).host);

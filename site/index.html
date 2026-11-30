@@ -3,7 +3,7 @@
 <link rel="canonical" href="https://onrecordapp.xyz/"><link rel="icon" href="/img/favicon.png" type="image/png"><link rel="apple-touch-icon" href="/img/icon-180.png">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Onrecord"><meta property="og:title" content="Onrecord: an MCP gateway that lets AI agents use the chain without blind signing"><meta property="og:description" content="One MCP URL gives your AI agents HyperEVM, Elysium, Ethereum, Base and Arbitrum. Every transaction is simulated, explained, risk-checked and left on a public record. You sign in your own wallet."><meta property="og:url" content="https://onrecordapp.xyz/"><meta property="og:image" content="https://onrecordapp.xyz/img/og.jpg">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content="@onrecordapp"><meta name="twitter:image" content="https://onrecordapp.xyz/img/og.jpg">
-<link rel="preload" href="/fonts/geist.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/css/site.css?v=4">
+<link rel="preload" href="/fonts/geist.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/css/site.css?v=5">
 </head><body data-page="home">
 <header class="nav"><div class="wrap">
   <a class="brand" href="/"><span class="mark"><i></i></span>onrecord</a>
@@ -63,7 +63,7 @@
 
 <section class="s wrap" id="wallet">
   <div class="split">
-    <div class="s-head"><p class="num">03</p><h2>Let your agent act, within limits.</h2><p>A Safe owned by you and your agent. You set the caps, the gateway keeps the agent inside them, and you can remove it at any time.</p><p class="recline"><a href="/wallets">Set one up</a></p></div>
+    <div class="s-head"><p class="num">03</p><h2>Let your agent act, within limits.</h2><p>A Safe only you own. Your agent gets a daily allowance in the official Safe AllowanceModule and can send up to it, nothing more. Over the limit, nothing moves without your key. The contract enforces it.</p><p class="recline"><a href="/wallets">Set one up</a></p></div>
     <div class="rules">
       <div class="rule"><span>Per transaction</span><div class="rule-val"><input type="range" id="cap-tx" min="0.05" max="2" step="0.05" value="0.25" aria-label="Per transaction cap"><b id="cap-tx-v">0.25 ETH</b></div></div>
       <div class="rule"><span>Per day</span><div class="rule-val"><input type="range" id="cap-day" min="0.1" max="10" step="0.1" value="1" aria-label="Daily cap"><b id="cap-day-v">1.00 ETH</b></div></div>
@@ -84,13 +84,13 @@
   <div class="faq">
     <details><summary>Do you hold my keys or funds?</summary><p>No. Onrecord reads the chain and prepares transactions. You sign in your own wallet, or your agent signs inside your limits with its own key.</p></details>
     <details><summary>What is on the record?</summary><p>The chain, the target, a hash of the request, the verdict with its rule ids and, once signed, the transaction hash checked against what was prepared. Every hour the record hashes are rolled into a chained digest you can recompute on the Verify page.</p></details>
-    <details><summary>Where are agent limits enforced?</summary><p>In the gateway. The agent is a 1-of-2 Safe owner, so its key used directly could bypass them. Remove the agent as an owner to cut it off.</p></details>
+    <details><summary>Where are agent limits enforced?</summary><p>On chain. The agent is not a Safe owner; it is a delegate of the canonical Safe AllowanceModule with an allowance per token that resets on a timer. The module reverts anything above it, and any other call needs your signature.</p></details>
     <details><summary>Which chains?</summary><p>HyperEVM, Elysium, Ethereum, Base and Arbitrum. Call traces with asset changes are available on all but Elysium, where the public RPC does not serve them yet.</p></details>
     <details><summary>Is a pass a guarantee?</summary><p>No. It means the simulation ran on the latest block and none of the rules fired. State can change before you sign, and we do not audit contracts.</p></details>
   </div>
 </section>
 </main>
 
-<footer><div class="wrap"><a class="brand" href="/"><span class="mark"><i></i></span>onrecord</a><nav><a href="/docs">Docs</a><a href="/developers">Developers</a><a href="/record">Record</a><a href="/verify">Verify</a><a href="/token">Token</a><a href="/transparency">Transparency</a><a href="/terms">Terms</a><a href="https://x.com/onrecordapp" rel="noopener" target="_blank">X</a><a href="https://github.com/onrecordapp/onrecord" rel="noopener" target="_blank">GitHub</a></nav></div></footer>
+<footer><div class="wrap"><a class="brand" href="/"><span class="mark"><i></i></span>onrecord</a><nav><a href="/docs">Docs</a><a href="/developers">Developers</a><a href="/record">Record</a><a href="/verify">Verify</a><a href="/token">Token</a><a href="/burns">Burns</a><a href="/transparency">Transparency</a><a href="/terms">Terms</a><a href="https://x.com/onrecordapp" rel="noopener" target="_blank">X</a><a href="https://github.com/onrecordapp/onrecord" rel="noopener" target="_blank">GitHub</a></nav></div></footer>
 <div class="toast" id="toast">Copied</div>
-<script src="/js/app.js?v=6" defer></script></body></html>
+<script src="/js/app.js?v=7" defer></script></body></html>

@@ -4,7 +4,7 @@ import { SAFE } from './chains.js';
 const A = parseAbi(['function approve(address,uint256)', 'function transfer(address,uint256)', 'function deposit()', 'function setup(address[],uint256,address,bytes,address,address,uint256,address)', 'function createProxyWithNonce(address,bytes,uint256)']);
 const MAX = (1n << 256n) - 1n;
 const Z = '0x0000000000000000000000000000000000000000';
-const init = encodeFunctionData({ abi: A, functionName: 'setup', args: [['0x4444444444444444444444444444444444444444', '0x5555555555555555555555555555555555555556'], 1n, Z, '0x', SAFE.fallbackHandler, Z, 0n, Z] });
+const init = encodeFunctionData({ abi: A, functionName: 'setup', args: [['0x4444444444444444444444444444444444444444'], 1n, Z, '0x', SAFE.fallbackHandler, Z, 0n, Z] });
 
 // sample requests; each run is a live simulation and risk check on the latest block
 export const DEMOS = [

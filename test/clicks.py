@@ -1,9 +1,10 @@
-import sys, json, asyncio, re
+import sys, os, json, asyncio, re
 from playwright.async_api import async_playwright
+import os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from preview import preview_cookies
 from eth_account import Account
 from eth_account.messages import encode_defunct
 B = sys.argv[1].rstrip('/')
-acct = Account.create()
+acct = Account.from_key(open(os.environ['CLICK_KEY_FILE']).read().strip()) if os.environ.get('CLICK_KEY_FILE') else Account.create()
 MOCK = """
 (() => {
   const A = '%s'; let cid = '0x1';
@@ -25,6 +26,7 @@ async def main():
     async with async_playwright() as p:
         br = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
         ctx = await br.new_context(viewport={'width': 1440, 'height': 900}, permissions=['clipboard-read', 'clipboard-write'], bypass_csp=True)
+        if preview_cookies(B): await ctx.add_cookies(preview_cookies(B))
         await ctx.add_init_script(MOCK)
         await ctx.expose_function('__sign', lambda h: '0x' + acct.sign_message(encode_defunct(hexstr=h) if h.startswith('0x') else encode_defunct(text=h)).signature.hex().removeprefix('0x'))
         def watch(pg):
@@ -62,6 +64,7 @@ async def main():
         ok('record filter chain', ct and all('elysium' in c.lower() for c in ct), len(ct))
         await pg.click('#vtabs [data-v=all]'); await pg.select_option('#f-chain', 'all'); await pg.wait_for_timeout(2000)
         dg = await txt(pg, '#digests'); ok('digests shown', len(dg) > 20, dg[:100])
+        ac = await pg.locator('#digests tr td:nth-child(5)').all_text_contents(); ok('digests on-chain column', ac and all(a.strip() for a in ac), ac[:3])
         await pg.locator('#feed tr >> nth=0').click(); await pg.wait_for_timeout(2500)
         ok('record detail', '/record/r_' in pg.url and not await pg.locator('#rec-one').is_hidden(), pg.url)
         await pg.click('#one-verify'); await pg.wait_for_timeout(4000)
@@ -69,9 +72,20 @@ async def main():
         # verify page
         await pg.goto(B + '/verify', wait_until='networkidle'); await pg.click('#v-latest'); await pg.wait_for_timeout(4000)
         vo = await txt(pg, '#v-out'); ok('verify latest', 'match' in vo.lower() and 'mismatch' not in vo.lower(), vo[:140])
+        await pg.wait_for_function('/Read \\d|Could not/.test(document.querySelector("#xc-note").textContent)', timeout=60000)
+        xr = await pg.locator('#xc-rows b.pill').all_text_contents(); ok('crosscheck table', len(xr) >= 10 and xr.count('MATCH') >= len(xr) - 3, f"{xr.count('MATCH')}/{len(xr)} " + await txt(pg, '#xc-note'))
+        await pg.click('#xc-go'); await pg.wait_for_function('/Read \\d|Could not/.test(document.querySelector("#xc-note").textContent)', timeout=60000); ok('crosscheck re-run', True, await txt(pg, '#xc-note'))
+        ak = await txt(pg, '#anc-kv'); ok('anchor panel', ('Live on' in ak) or ('not set yet' in ak), ak[:140])
+        if not await pg.locator('#anc-act').is_hidden():
+            await pg.click('#anc-go'); await pg.wait_for_timeout(3000); ao = await txt(pg, '#anc-out')
+            ok('anchor write with wallet (mock, no broadcast)', 'Sent:' in ao or 'not the owner' in ao, ao[:120])
+        # burns
+        await pg.goto(B + '/burns', wait_until='networkidle'); await pg.wait_for_timeout(4000)
+        br_ = await txt(pg, '#b-rows'); ok('burns page', ('…' in br_ and 'transfer' in br_.lower()) or 'not live yet' in br_ or 'No transfers' in br_, br_[:140])
         # developers
         await pg.goto(B + '/developers', wait_until='networkidle'); await pg.wait_for_timeout(2000)
-        tg = await pg.locator('#toolgrid > div').count(); ok('tools list', tg == 14, tg)
+        tg = await pg.locator('#toolgrid > div').count(); want = len((await (await pg.request.get(B + '/api/v1/tools')).json())['tools']); ok('tools list', tg == want and tg >= 15, f'{tg}/{want}')
+        x4 = await txt(pg, '#x4-kv'); ok('developers x402 terms', 'per call' in x4 or 'not enabled' in x4, x4[:120])
         st = await pg.locator('#status-rows tr').count(); ok('chain status', st == 5, st)
         await pg.click('#t-go'); await pg.wait_for_selector('#t-out .verdict', timeout=60000)
         ok('playground risk', True, await txt(pg, '#t-out .verdict'))
@@ -91,19 +105,22 @@ async def main():
         await pg.click('#w-connect'); ok('wallets connect (mock)', 'Owner' in await txt(pg, '#w-acct'))
         await pg.select_option('#w-chain', 'base'); await pg.fill('#w-agent', Account.create().address)
         await pg.click('#w-plan'); await pg.wait_for_selector('#w-out dl', timeout=60000)
-        wo = await txt(pg, '#w-out'); ok('wallets plan safe', 'Predicted Safe' in wo and '0x' in wo, wo[:150])
+        wo = await txt(pg, '#w-out'); ok('wallets plan (owner only + module delegate)', 'Predicted Safe' in wo and 'only owner' in wo and 'AllowanceModule' in wo, wo[:160])
         await pg.click('#w-create'); await pg.wait_for_function('document.querySelector("#w-out").textContent.includes("Creation sent")', timeout=40000); ok('wallets create (mock)', 'Creation sent' in await txt(pg, '#w-out'))
-        await pg.click('#p-sign'); await pg.wait_for_timeout(8000)
-        po = await txt(pg, '#p-out'); ok('policy flow (undeployed safe caught)', len(po) > 5, po)
-        await pg.select_option('#l-chain', 'base'); await pg.fill('#l-safe', '0x4e1DCf7AD4e460CfD30791CCC4F9c8a4f820ec67'); await pg.click('#l-go'); await pg.wait_for_timeout(6000)
+        await pg.click('#w-config'); await pg.wait_for_function('document.querySelector("#w-out").textContent.includes("does not exist yet") || document.querySelector("#w-out").textContent.includes("Limit transaction sent")', timeout=40000)
+        ok('turn on limit waits for the Safe (mock create)', 'does not exist yet' in await txt(pg, '#w-out'))
+        await pg.select_option('#l-chain', 'base'); await pg.fill('#l-safe', '0x4e1DCf7AD4e460CfD30791CCC4F9c8a4f820ec67'); await pg.click('#l-go'); await pg.wait_for_function('!document.querySelector("#l-out").textContent.includes("Reading")', timeout=40000)
         ok('safe lookup', 'not a Safe' in await txt(pg, '#l-out'), await txt(pg, '#l-out'))
         # token
         await pg.goto(B + '/token', wait_until='networkidle'); await pg.click('#tier-go'); await pg.wait_for_timeout(5000)
         to = await txt(pg, '#tier-out'); ok('holder check (gasless sign)', 'Signature checked' in to or 'Tier' in to, to)
+        tk = await txt(pg, '#tok-kv'); ok('token live settings', 'Holder tier' in tk and 'Fee share' in tk, tk[:160])
         # transparency
         await pg.goto(B + '/transparency', wait_until='networkidle'); await pg.wait_for_timeout(1500)
         await pg.click('#tr-check'); await pg.wait_for_timeout(10000)
         oks = await pg.locator('#tr-out b[data-v=pass]').count(); ok('factory on 5 chains', oks == 5, oks)
+        ta = await txt(pg, '#tr-anc'); ok('transparency anchor', len(ta) > 10, ta[:100])
+        r = await pg.request.get(B + '/contracts/OnrecordAnchor.sol'); ok('contract source served', r.status == 200 and 'contract OnrecordAnchor' in await r.text())
         # mobile menu
         m = await ctx.new_page(); watch(m); await m.set_viewport_size({'width': 390, 'height': 844})
         await m.goto(B + '/', wait_until='networkidle'); await m.click('.menu-btn, #menu, button:has-text("Menu")'); await m.wait_for_timeout(500)
@@ -111,7 +128,7 @@ async def main():
         await m.click('#mnav a:has-text("Record")'); await m.wait_for_timeout(1000); ok('mobile menu nav', m.url.rstrip('/').endswith('/record'), m.url)
         # links
         links = set()
-        for path in ['/', '/record', '/verify', '/wallets', '/developers', '/docs', '/token', '/transparency', '/terms']:
+        for path in ['/', '/record', '/verify', '/wallets', '/developers', '/docs', '/token', '/burns', '/transparency', '/terms']:
             await pg.goto(B + path, wait_until='networkidle')
             for h in await pg.eval_on_selector_all('a[href]', 'as => as.map(a => a.href)'): links.add(h.split('#')[0])
         bad = []; ext = []

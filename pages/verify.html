@@ -9,6 +9,17 @@
       <div class="out"><p class="muted small">Canonical body hashed with sha256</p><pre class="raw" id="v-body"></pre></div>
     </div>
   </div>
+  <div class="block" id="xc">
+    <h3>Chain reads, cross-checked</h3><p class="sub">Every number on this site comes from public RPCs. Here each chain is read from two independent providers, and from a public explorer where one answers. A block about five minutes old must have the same hash everywhere, and the Safe factory code must hash the same on both.</p>
+    <table class="feed"><thead><tr><th>Chain</th><th>Check</th><th class="hide-m">Source A</th><th class="hide-m">Source B</th><th class="hide-m">Explorer</th><th>Status</th></tr></thead><tbody id="xc-rows"><tr><td colspan="6" class="muted">Reading…</td></tr></tbody></table>
+    <div class="row out"><button class="btn ghost sm" id="xc-go">Run again</button><span class="muted small" id="xc-note"></span><a class="small" href="/api/v1/crosscheck" target="_blank" rel="noopener">JSON</a></div>
+  </div>
+  <div class="block" id="anc">
+    <h3>Hourly digest on chain</h3><p class="sub">Each closed hour's digest can be written to a small contract on Elysium. Writing the newest digest commits to every earlier one, because each digest includes the one before it.</p>
+    <dl class="kv2" id="anc-kv"><dt>Status</dt><dd>Reading…</dd></dl>
+    <div class="row out" id="anc-act" hidden><button class="btn ghost sm" id="anc-go">Write the pending digest with my wallet</button><span class="muted small">Only the contract owner or poster can write.</span></div>
+    <div class="out" id="anc-out"></div>
+  </div>
   <div class="block">
     <h3>Do it yourself</h3><p class="sub">Same check from a terminal, with only curl, jq and sha256sum.</p>
     <pre class="raw" id="v-cli">ID=r_xxxxxxxxxxxxxx

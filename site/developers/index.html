@@ -3,7 +3,7 @@
 <link rel="canonical" href="https://onrecordapp.xyz/developers"><link rel="icon" href="/img/favicon.png" type="image/png"><link rel="apple-touch-icon" href="/img/icon-180.png">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Onrecord"><meta property="og:title" content="Developers: connect Onrecord to Claude, ChatGPT, Cursor and VS Code"><meta property="og:description" content="MCP connect guides, live tool list, a playground and the HTTP API."><meta property="og:url" content="https://onrecordapp.xyz/developers"><meta property="og:image" content="https://onrecordapp.xyz/img/og.jpg">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content="@onrecordapp"><meta name="twitter:image" content="https://onrecordapp.xyz/img/og.jpg">
-<link rel="preload" href="/fonts/geist.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/css/site.css?v=4">
+<link rel="preload" href="/fonts/geist.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/css/site.css?v=5">
 </head><body data-page="developers">
 <header class="nav"><div class="wrap">
   <a class="brand" href="/"><span class="mark"><i></i></span>onrecord</a>
@@ -35,6 +35,14 @@
     <div class="s-head"><p class="num">Tools</p><h2>What your agent can call.</h2><p>Served live from <code class="mono">tools/list</code>.</p></div>
     <div class="toolgrid" id="toolgrid"><div><b>Loading…</b></div></div>
   </section>
+  <section class="s" id="paid">
+    <div class="s-head"><p class="num">Paid calls</p><h2>Pay per call with x402.</h2><p>Every tool above is free within the rate limit. <code class="mono">batch_risk_check</code> (up to 20 transactions in one call) and calls above the limit can be paid per call. The server answers <code class="mono">402</code> with the price and address; you pay on chain and repeat the call with an <code class="mono">X-PAYMENT</code> header.</p></div>
+    <div class="block"><dl class="kv2" id="x4-kv"><dt>Status</dt><dd>Reading…</dd></dl>
+    <pre class="raw out" id="x4-code">TX=0x…   # your payment transaction
+PAY=$(printf '{"x402Version":1,"scheme":"onchain-tx","network":"elysium","payload":{"txHash":"%s"}}' $TX | base64 -w0)
+curl -s https://onrecordapp.xyz/api/v1/batch_risk_check -H "X-PAYMENT: $PAY" -H 'content-type: application/json' \
+  -d '{"txs":[{"chain":"elysium","to":"0x…","value":"0.1"}]}'</pre></div>
+  </section>
   <section class="s" id="status">
     <div class="s-head"><p class="num">Status</p><h2>Chains right now.</h2><p>Latest block and gas price read from public RPCs a moment ago.</p></div>
     <table class="feed"><thead><tr><th>Chain</th><th>Id</th><th>Block</th><th class="hide-m">Gas (gwei)</th><th>Trace</th></tr></thead><tbody id="status-rows"><tr><td colspan="5" class="muted">Loading…</td></tr></tbody></table>
@@ -42,6 +50,6 @@
   </section>
 </main>
 
-<footer><div class="wrap"><a class="brand" href="/"><span class="mark"><i></i></span>onrecord</a><nav><a href="/docs">Docs</a><a href="/developers">Developers</a><a href="/record">Record</a><a href="/verify">Verify</a><a href="/token">Token</a><a href="/transparency">Transparency</a><a href="/terms">Terms</a><a href="https://x.com/onrecordapp" rel="noopener" target="_blank">X</a><a href="https://github.com/onrecordapp/onrecord" rel="noopener" target="_blank">GitHub</a></nav></div></footer>
+<footer><div class="wrap"><a class="brand" href="/"><span class="mark"><i></i></span>onrecord</a><nav><a href="/docs">Docs</a><a href="/developers">Developers</a><a href="/record">Record</a><a href="/verify">Verify</a><a href="/token">Token</a><a href="/burns">Burns</a><a href="/transparency">Transparency</a><a href="/terms">Terms</a><a href="https://x.com/onrecordapp" rel="noopener" target="_blank">X</a><a href="https://github.com/onrecordapp/onrecord" rel="noopener" target="_blank">GitHub</a></nav></div></footer>
 <div class="toast" id="toast">Copied</div>
-<script src="/js/app.js?v=6" defer></script></body></html>
+<script src="/js/app.js?v=7" defer></script></body></html>
