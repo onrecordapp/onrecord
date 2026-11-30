@@ -9,7 +9,7 @@ async function post(url, body) {
     body: JSON.stringify(body),
     signal: AbortSignal.timeout(TIMEOUT),
   });
-  if (!r.ok) throw new Error('rpc http ' + r.status);
+  if (!r.ok) throw new Error('rpc http ' + r.status + ' (' + new URL(url).hostname + ')');
   return r.json();
 }
 
@@ -54,7 +54,7 @@ export async function rpcBatch(chain, calls, opts = {}) {
       const out = new Array(calls.length);
       for (const it of j) out[it.id] = it.error ? { error: it.error } : { result: it.result };
       if (out.some(x => x === undefined)) { last = new Error('partial batch'); continue; }
-      const unsupported = out.find(x => x.error && (x.error.code === -32601 || /not served|not supported|not available|not allowed|method not found|rate limit|too many/i.test(x.error.message || '')));
+      const unsupported = out.find(x => x.error && (x.error.code === -32601 || x.error.code === -32603 || x.error.code === -32005 || /not served|not supported|not available|not allowed|method not found|rate limit|too many|internal error|unknown block|header not found/i.test(x.error.message || '')));
       if (unsupported && url !== list[list.length - 1]) { last = new Error(unsupported.error.message); continue; }
       return out;
     } catch (e) { last = e; }

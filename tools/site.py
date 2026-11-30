@@ -45,7 +45,7 @@ def layout(title, desc, key, url, body):
 {body}
 <footer><div class="wrap"><a class="brand" href="/"><span class="mark"><i></i></span>onrecord</a><nav>{foot}</nav></div></footer>
 <div class="toast" id="toast">Copied</div>
-<script src="/js/app.js?v=5" defer></script></body></html>
+<script src="/js/app.js?v=6" defer></script></body></html>
 '''
 
 def main():

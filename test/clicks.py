@@ -36,7 +36,7 @@ async def main():
         vs = []
         for i in range(5):
             await pg.click(f'#asks button >> nth={i}')
-            await pg.wait_for_function('document.querySelector("#r-vt").textContent.trim() && !document.querySelector("#demo .loading")', timeout=60000)
+            await pg.wait_for_function('document.querySelector("#r-vt").textContent.trim() && !document.querySelector("#rec").classList.contains("fade")', timeout=60000)
             await pg.wait_for_timeout(2500)
             vs.append(await txt(pg, '#r-vt'))
         ok('home demo 5 verdicts', vs == ['PASS', 'WARN', 'BLOCK', 'PASS', 'PASS'], vs)

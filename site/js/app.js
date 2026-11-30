@@ -150,7 +150,7 @@ const pages = {
     $('#f-src').addEventListener('change', () => load(false));
     $('#more').addEventListener('click', () => load(true));
     api('/stats').then(s => { $('#st-total').textContent = s.total.toLocaleString('en-US'); ['pass', 'warn', 'block'].forEach(v => $('#st-' + v).textContent = (s.by_verdict[v] || 0).toLocaleString('en-US')); }).catch(() => { });
-    api('/digests?limit=24').then(j => { $('#digests').innerHTML = j.digests.map(d => `<tr><td title="${esc(iso(d.hour_start))}">${esc(d.hour)} · ${esc(ago(d.hour_start + 3600))}</td><td>${esc(d.count)}</td><td class="mono small">${esc(d.digest.slice(0, 16))}…</td><td class="mono small hide-m">${esc(d.prev.slice(0, 16))}…</td></tr>`).join('') || '<tr><td colspan="4" class="muted">The first digest closes at the end of the first hour with records.</td></tr>'; }).catch(e => { $('#digests').innerHTML = `<tr><td colspan="4" class="muted">${esc(e.message)}</td></tr>`; });
+    api('/digests?limit=24').then(j => { $('#digests').innerHTML = j.digests.map(d => `<tr><td title="${esc(iso(d.hour_start))}">Hour #${esc(d.hour)} · closed ${esc(ago(d.hour_start + 3600))}</td><td>${esc(d.count)}</td><td class="mono small">${esc(d.digest.slice(0, 16))}…</td><td class="mono small hide-m">${esc(d.prev.slice(0, 16))}…</td></tr>`).join('') || '<tr><td colspan="4" class="muted">The first digest closes at the end of the first hour with records.</td></tr>'; }).catch(e => { $('#digests').innerHTML = `<tr><td colspan="4" class="muted">${esc(e.message)}</td></tr>`; });
     load(false);
     setInterval(() => { if (!document.hidden && verdict === 'all' && !before) load(false); }, 15000);
   },

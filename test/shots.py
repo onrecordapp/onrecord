@@ -1,7 +1,7 @@
 import sys, json, asyncio
 from playwright.async_api import async_playwright
 B = sys.argv[1].rstrip('/'); OUT = sys.argv[2]
-PAGES = ['/', '/record', '/verify', '/wallets', '/developers', '/docs', '/token', '/transparency', '/terms', '/sign/', '/nope-404']
+PAGES = sys.argv[3:] + ['/', '/record', '/verify', '/wallets', '/developers', '/docs', '/token', '/transparency', '/terms', '/sign/', '/nope-404']
 async def main():
     res = {}
     async with async_playwright() as p:
@@ -16,7 +16,7 @@ async def main():
                 pg.on('response', lambda r, e=errs: e.append(f'http {r.status}: {r.url}') if r.status >= 400 and '/nope-404' not in r.url else None)
                 await pg.goto(B + path, wait_until='networkidle', timeout=60000)
                 await pg.wait_for_timeout(2500)
-                name = (path.strip('/').replace('/', '_') or 'home')
+                name = (path.strip('/').split('.')[0].replace('/', '_') or 'home')
                 await pg.screenshot(path=f'{OUT}/{tag}_{name}.png', full_page=True)
                 await pg.screenshot(path=f'{OUT}/{tag}_{name}_top.png')
                 res[f'{tag} {path}'] = errs

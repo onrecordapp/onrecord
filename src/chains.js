@@ -19,7 +19,7 @@ export const CHAINS = {
   },
   ethereum: {
     key: 'ethereum', id: 1, name: 'Ethereum', native: 'ETH', decimals: 18, blockTime: 12,
-    rpcs: ['https://eth.drpc.org', 'https://ethereum-rpc.publicnode.com', 'https://cloudflare-eth.com', 'https://1rpc.io/eth'],
+    rpcs: ['https://eth.drpc.org', 'https://ethereum-rpc.publicnode.com', 'https://1rpc.io/eth', 'https://rpc.mevblocker.io', 'https://eth-pokt.nodies.app'],
     trace: ['https://eth.drpc.org'],
     archive: ['https://eth.drpc.org', 'https://mainnet.gateway.tenderly.co', 'https://1rpc.io/eth'],
     explorer: 'https://etherscan.io',
