@@ -108,6 +108,7 @@ async def main():
         await pg.click('#w-create'); await pg.wait_for_function('document.querySelector("#w-out").textContent.includes("Creation sent")', timeout=40000); ok('wallets create (mock)', 'Creation sent' in await txt(pg, '#w-out'))
         await pg.click('#w-config'); await pg.wait_for_function('document.querySelector("#w-out").textContent.includes("does not exist yet") || document.querySelector("#w-out").textContent.includes("Limit transaction sent")', timeout=40000)
         ok('turn on limit waits for the Safe (mock create)', 'does not exist yet' in await txt(pg, '#w-out'))
+        await pg.fill('#w-safe', ''); await pg.click('#w-revoke'); await pg.wait_for_timeout(300); ok('remove agent needs the Safe', 'EXISTING SAFE' in await txt(pg, '#w-out'))
         await pg.select_option('#l-chain', 'base'); await pg.fill('#l-safe', '0x4e1DCf7AD4e460CfD30791CCC4F9c8a4f820ec67'); await pg.click('#l-go'); await pg.wait_for_function('!document.querySelector("#l-out").textContent.includes("Reading")', timeout=40000)
         ok('safe lookup', 'not a Safe' in await txt(pg, '#l-out'), await txt(pg, '#l-out'))
         # token

@@ -53,6 +53,13 @@ export function configureTx(safe, owner, agent, allowances, enable = true) {
   return { from: owner, to: safe, value: '0x0', data, steps: txs.length };
 }
 
+// the owner's transaction that removes the agent and all its allowances
+export function revokeTx(safe, owner, agent) {
+  const inner = encodeFunctionData({ abi: AM_ABI, functionName: 'removeDelegate', args: [agent, true] });
+  const data = encodeFunctionData({ abi: SAFE_ABI, functionName: 'execTransaction', args: [SAFE.allowanceModule, 0n, inner, 0, 0n, 0n, 0n, ZERO, ZERO, prevalidated(owner)] });
+  return { from: owner, to: safe, value: '0x0', data, steps: 1 };
+}
+
 export async function safeState(chain, safe) {
   const r = await rpcBatch(chain, [
     ['eth_getCode', [safe, 'latest']],
@@ -76,6 +83,18 @@ export async function agentWalletPlan(env, origin, a, prepare, source = 'api') {
   const chain = getChain(a.chain);
   const owner = needAddress(a.owner, 'owner'); const agent = needAddress(a.agent, 'agent');
   if (owner === agent) throw new UserError('owner and agent must be different addresses');
+  if (a.revoke === true || a.revoke === 'true') {
+    if (!a.safe) throw new UserError('revoke needs safe');
+    const safe = needAddress(a.safe, 'safe');
+    const st = await safeState(chain, safe);
+    if (!st.deployed || !st.is_safe) throw new UserError('no Safe at this address on ' + chain.name);
+    if (!st.owners.includes(owner)) throw new UserError('owner is not an owner of this Safe');
+    if (st.threshold !== 1) throw new UserError('this flow needs a Safe with threshold 1. For more signers, remove the delegate from the Safe app.');
+    if (!st.module_enabled) throw new UserError('the AllowanceModule is not enabled on this Safe, so no agent can spend');
+    const tx = revokeTx(safe, owner, agent);
+    const prep = await prepare(env, origin, { chain: chain.key, from: owner, to: tx.to, data: tx.data, value: '0' }, source);
+    return { chain: chain.key, module: SAFE.allowanceModule, owner, agent, safe, step: 'revoke', tx, sign_url: prep.sign_url, verdict: prep.verdict, rules: (prep.rules || []).map(r => r.id), reason: prep.reason, record: prep.record, why: 'Removes the agent from the AllowanceModule with all its allowances. After it confirms the agent cannot move anything.', next: ['Owner signs this one transaction in their own wallet.'] };
+  }
   const t = await tokenInfo(chain, a.token);
   if (a.limit === undefined || a.limit === null || a.limit === '') throw new UserError('limit is required, for example "0.5"');
   const amount = parseUnits(String(a.limit), t.decimals);
@@ -94,7 +113,7 @@ export async function agentWalletPlan(env, origin, a, prepare, source = 'api') {
     if (st.threshold !== 1) throw new UserError('this flow needs a Safe with threshold 1. For more signers, run the same batch from the Safe app.');
     const tx = configureTx(safe, owner, agent, [allowance], !st.module_enabled);
     const prep = await prepare(env, origin, { chain: chain.key, from: owner, to: tx.to, data: tx.data, value: '0' }, source);
-    return { ...base, safe, step: 'configure', module_enabled: st.module_enabled, tx, sign_url: prep.sign_url, verdict: prep.verdict, rules: (prep.rules || []).map(r => r.id), reason: prep.reason, record: prep.record, why, next: ['Owner signs this one transaction in their own wallet.', 'The agent then spends with allowance_transfer, within the limit.'] };
+    return { ...base, safe, step: 'configure', module_enabled: st.module_enabled, tx, sign_url: prep.sign_url, verdict: prep.verdict, rules: (prep.rules || []).map(r => r.id), reason: prep.reason, record: prep.record, why, next: ['Owner signs this one transaction in their own wallet. If the agent already had an allowance for this token, it is replaced by the new amount and period.', 'The agent then spends with allowance_transfer, within the limit.'] };
   }
   const salt = a.salt_nonce !== undefined ? BigInt(a.salt_nonce) : BigInt(Date.now());
   const singleton = chain.id === 1 ? SAFE.singleton : SAFE.singletonL2;

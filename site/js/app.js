@@ -258,6 +258,23 @@ const pages = {
         out.innerHTML = `<dl class="kv2"><dt>${plan.step === 'create' ? 'Predicted Safe' : 'Safe'}</dt><dd class="mono">${esc(s)}</dd><dt>Owner</dt><dd class="mono">${esc(plan.owner)} (only owner, 1 of 1)</dd><dt>Agent</dt><dd class="mono">${esc(plan.agent)} (module delegate, not an owner)</dd><dt>Limit</dt><dd>${esc(plan.limit.amount)} ${esc(plan.limit.symbol)} ${plan.limit.reset_hours ? 'every ' + esc(plan.limit.reset_hours) + ' h' : 'one-time'}</dd><dt>AllowanceModule</dt><dd class="mono">${esc(plan.module)}</dd><dt>Check</dt><dd>${vpill(v)} <a href="/record/${esc(rec.id)}">record</a></dd></dl><p class="muted small out">${esc(plan.why)}</p>`;
         $('#w-create').hidden = plan.step !== 'create' || v === 'block';
         $('#w-config').hidden = v === 'block';
+        $('#w-config').textContent = plan.step === 'create' ? '2. Turn on the limit' : (plan.module_enabled ? 'Update the limit' : 'Turn on the limit');
+      } catch (e) { note(out, werr(e), 'err'); }
+    });
+    $('#w-revoke').addEventListener('click', async () => {
+      const agent = $('#w-agent').value.trim(), safe = $('#w-safe').value.trim();
+      if (!isAddr(safe)) return note(out, 'Enter your Safe in EXISTING SAFE to remove an agent from it.', 'err');
+      if (!isAddr(agent)) return note(out, 'Enter the agent address to remove.', 'err');
+      try {
+        if (!acct) await connect();
+        note(out, 'Preparing the removal…');
+        const r = await api('/agent_wallet_plan', { chain: $('#w-chain').value, owner: acct, agent, safe, revoke: true });
+        out.innerHTML = `<dl class="kv2"><dt>Safe</dt><dd class="mono">${esc(r.safe)}</dd><dt>Remove agent</dt><dd class="mono">${esc(r.agent)}</dd><dt>Check</dt><dd>${vpill(r.verdict)} <a href="/record/${esc(r.record.id)}">record</a></dd></dl><p class="muted small out">${esc(r.why)}</p>`;
+        if (r.verdict === 'block') return;
+        await W.chain(r.chain);
+        const h = await W.send(r.tx, acct);
+        out.insertAdjacentHTML('beforeend', `<p class="note okk">Removal sent: ${link(r.chain, h)}. Look up the Safe below once it confirms.</p>`);
+        $('#l-chain').value = r.chain; $('#l-safe').value = safe;
       } catch (e) { note(out, werr(e), 'err'); }
     });
     $('#w-create').addEventListener('click', async () => {

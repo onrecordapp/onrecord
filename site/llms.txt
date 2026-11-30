@@ -12,7 +12,7 @@
 - explain_tx: decoded calldata and one plain sentence, no AI
 - risk_check: verdict pass / warn / block, fail closed, writes a public record
 - prepare_tx: risk check + signing link valid 30 minutes; none if blocked
-- agent_wallet_plan: Safe owned only by the human + one owner tx enabling the canonical Safe AllowanceModule with an allowance for the agent key (on-chain limit)
+- agent_wallet_plan: Safe owned only by the human + one owner tx enabling the canonical Safe AllowanceModule with an allowance for the agent key (on-chain limit). The owner picks token, amount and period; call again with safe to change it, or with safe + revoke:true to remove the agent
 - get_allowance: agents, limit, spent, left, next reset of a Safe
 - allowance_transfer: agent transfer within its allowance; returns the tx the agent signs itself, blocked above the limit
 - crosscheck_chains: two independent RPCs and an explorer per chain, block hash and code hash match status

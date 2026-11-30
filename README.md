@@ -47,7 +47,7 @@ agent ──► /mcp ──► simulate ──► explain ──► risk check �
 
 `agent_wallet_plan` builds a Safe v1.4.1 owned only by the human (official factory `0x4e1DCf7AD4e460CfD30791CCC4F9c8a4f820ec67`) and one owner transaction that, through `MultiSendCallOnly` `0x9641d764fc13c8B624c04430C7356C1C7C8102e2`, enables the canonical Safe AllowanceModule v0.1.1 `0xAA46724893dedD72658219405185Fb0Fc91e091C`, adds the agent key as delegate and sets its allowance (amount per token, reset period). Identical code on all five chains.
 
-The agent is not an owner. `allowance_transfer` returns the `executeAllowanceTransfer` call the agent signs and sends itself; the module enforces the limit on chain. Anything else needs the owner. `get_allowance` reads limit, spent, left and next reset.
+The agent is not an owner. `allowance_transfer` returns the `executeAllowanceTransfer` call the agent signs and sends itself; the module enforces the limit on chain. Anything else needs the owner. `get_allowance` reads limit, spent, left and next reset. The owner sets token, amount and period, changes them by calling `agent_wallet_plan` again with `safe` (the new allowance replaces the old one), and removes the agent with `safe` + `revoke: true` (`removeDelegate(agent, true)`).
 
 ## Tools
 

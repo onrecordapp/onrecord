@@ -1,5 +1,5 @@
 <main class="wrap page">
-  <div class="page-head"><p class="num">Wallets</p><h1>An agent wallet with a hard limit.</h1><p>A Safe that only you own. Your agent's key gets an allowance in the official Safe AllowanceModule: it can send up to the amount you set per day, and nothing else. Over the limit, or any other call, needs your signature. The contract enforces it, not us.</p></div>
+  <div class="page-head"><p class="num">Wallets</p><h1>An agent wallet with a hard limit.</h1><p>A Safe that only you own. Your agent's key gets an allowance in the official Safe AllowanceModule: it can send up to the amount you set, and nothing else. You pick the token, the amount and the period, and you can change it or remove the agent any time with one signature. Over the limit, or any other call, needs your signature. The contract enforces it, not us.</p></div>
   <div class="block">
     <h3>1. Create the Safe and set the limit</h3><p class="sub">Two transactions from your own wallet: create a Safe v1.4.1 with you as the only owner, then one batch that enables the AllowanceModule, adds the agent and sets its allowance.</p>
     <div class="grid2">
@@ -10,8 +10,11 @@
       <div class="field"><label for="w-token">TOKEN</label><input class="in" id="w-token" value="native" autocomplete="off" spellcheck="false" placeholder="native or 0x… ERC-20"></div>
       <div class="field"><label for="w-safe">EXISTING SAFE (OPTIONAL)</label><input class="in" id="w-safe" placeholder="0x… leave empty to create a new one" autocomplete="off" spellcheck="false"></div>
     </div>
-    <div class="row"><button class="btn ghost" id="w-connect">Connect wallet</button><button class="btn" id="w-plan">Plan</button><button class="btn" id="w-create" hidden>1. Create the Safe</button><button class="btn" id="w-config" hidden>2. Turn on the limit</button><span class="muted small" id="w-acct"></span></div>
+    <div class="row"><button class="btn ghost" id="w-connect">Connect wallet</button><button class="btn" id="w-plan">Plan</button><button class="btn" id="w-create" hidden>1. Create the Safe</button><button class="btn" id="w-config" hidden>2. Turn on the limit</button><button class="btn ghost" id="w-revoke">Remove agent</button><span class="muted small" id="w-acct"></span></div>
     <div class="out" id="w-out"></div>
+  </div>
+  <div class="block">
+    <h3>Change or remove it</h3><p class="sub">Enter your Safe in EXISTING SAFE. To change the limit, set the new token, amount or period and press Plan: the new allowance replaces the old one after one signature. To stop the agent, press Remove agent: it loses the delegate role and every allowance.</p>
   </div>
   <div class="block">
     <h3>How the limit holds</h3>

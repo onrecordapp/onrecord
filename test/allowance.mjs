@@ -48,4 +48,17 @@ s = await t('allowance_transfer', { chain: 'elysium', safe, agent: agent.address
 ok('token transfer 61 over remaining 60 -> block', s.d?.verdict === 'block', s.d?.reason);
 p = await t('agent_wallet_plan', { chain: 'elysium', owner: owner.address, agent: owner.address, limit: '1' });
 ok('owner = agent rejected', !!p.err, p.err);
+// owner edits the native allowance: 0.1 -> 0.5 per 24h, replaces the old one
+p = await t('agent_wallet_plan', { chain: 'elysium', owner: owner.address, agent: agent.address, limit: '0.5', reset_hours: 24, safe });
+ok('edit plan on configured Safe', p.d?.step === 'configure' && p.d.tx, p.err);
+ok('owner sends edit', await send(owner, p.d.tx) === 'success');
+g = await t('get_allowance', { chain: 'elysium', safe, agent: agent.address });
+const nat = g.d?.delegates?.[0]?.allowances?.find(x => x.token === 'native');
+ok('allowance now 0.5', nat?.limit === '0.5', JSON.stringify(nat));
+// owner revokes the agent
+p = await t('agent_wallet_plan', { chain: 'elysium', owner: owner.address, agent: agent.address, safe, revoke: true });
+ok('revoke plan', p.d?.step === 'revoke' && p.d.tx, p.err);
+ok('owner sends revoke', await send(owner, p.d.tx) === 'success');
+s = await t('allowance_transfer', { chain: 'elysium', safe, agent: agent.address, to: dest, amount: '0.01' });
+ok('after revoke agent transfer -> block', s.d?.verdict === 'block' && !s.d.tx, s.d?.reason || s.err);
 console.log(`\n${pass} passed, ${fail} failed`); if (fail) process.exit(1);
