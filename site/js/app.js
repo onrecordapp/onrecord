@@ -104,9 +104,9 @@ function connectTabs() {
 const pages = {
   async home() {
     connectTabs();
-    const tx = $('#cap-tx'), day = $('#cap-day');
-    const upd = () => { $('#cap-tx-v').textContent = (+tx.value).toFixed(2) + ' ETH'; $('#cap-day-v').textContent = (+day.value).toFixed(2) + ' ETH'; };
-    tx.addEventListener('input', upd); day.addEventListener('input', upd);
+    const day = $('#cap-day');
+    const upd = () => { $('#cap-day-v').textContent = (+day.value).toFixed(2) + ' ETH'; };
+    day.addEventListener('input', upd);
     api('/chains').then(j => j.chains.forEach(c => { const el = $(`#chains [data-chain="${c.key}"] .blk`); if (el) el.innerHTML = c.ok ? `<span class="live"></span>block ${Number(c.block).toLocaleString('en-US')}` : '<span class="live off"></span>unreachable'; })).catch(() => { });
     let seq = 0;
     async function show(i) {

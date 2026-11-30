@@ -2,7 +2,7 @@
 // canonical Safe AllowanceModule with a per-token allowance that resets on a timer. The module enforces it.
 import { encodeFunctionData, encodePacked, concat, parseAbi, decodeFunctionResult } from 'viem';
 import { getChain, SAFE, UserError } from './chains.js';
-import { rpc, rpcBatch, hexToBig, toHex, needAddress } from './rpc.js';
+import { rpc, rpcBatch, hexToBig, needAddress } from './rpc.js';
 import { parseUnits, fmtUnits } from './util.js';
 import { tokenMeta } from './meta.js';
 
@@ -160,7 +160,7 @@ export async function allowanceTransfer(env, a, checkAndRecord, source = 'api') 
   const tx = { from: agent, to: SAFE.allowanceModule, value: 0n, data };
   let sim = null;
   try { await call(chain, SAFE.allowanceModule, data, agent); sim = { ok: true }; } catch (e) { sim = { ok: false, error: e.message }; if (!rules.length) rules.push({ id: 'allowance_exceeded', message: 'The module rejects this transfer: ' + e.message }); }
-  const r = await checkAndRecord(env, chain, tx, { kind: 'allowance_transfer', source, opts: { policyRules: rules } });
+  const r = await checkAndRecord(env, chain, tx, { kind: 'allowance_transfer', source, opts: { extraRules: rules } });
   return {
     verdict: r.verdict, reason: r.reason, explanation: `Agent ${agent.slice(0, 8)}… sends ${a.amount} ${t.symbol} from Safe ${safe.slice(0, 8)}… to ${to.slice(0, 8)}… through the AllowanceModule.`,
     rules: r.rules, allowance: row || null, module_check: sim, record: r.record,

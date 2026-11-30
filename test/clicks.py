@@ -50,10 +50,9 @@ async def main():
             await pg.click(f'#tabs [data-t={t}]'); codes.add(await txt(pg, '#code') + await txt(pg, '#how-list'))
         ok('home connect tabs', len(codes) == 6)
         await pg.click('#copy-code'); clip = await pg.evaluate('navigator.clipboard.readText()'); ok('copy button', B in clip, clip[:60])
-        await pg.fill('#cap-tx', '1.5') if False else None
         await pg.locator('#faq details >> nth=0').click(); ok('faq opens', await pg.locator('#faq details >> nth=0').get_attribute('open') is not None)
-        await pg.locator('#cap-tx').evaluate('e => { e.value = e.max; e.dispatchEvent(new Event("input", {bubbles:true})) }')
-        ok('cap slider', await txt(pg, '#cap-tx-v') != '', await txt(pg, '#cap-tx-v'))
+        await pg.locator('#cap-day').evaluate('e => { e.value = e.max; e.dispatchEvent(new Event("input", {bubbles:true})) }')
+        ok('cap slider', await txt(pg, '#cap-day-v') != '', await txt(pg, '#cap-day-v'))
         # record
         await pg.goto(B + '/record', wait_until='networkidle'); await pg.wait_for_timeout(1500)
         await pg.click('#vtabs [data-v=pass]'); await pg.wait_for_timeout(2000)

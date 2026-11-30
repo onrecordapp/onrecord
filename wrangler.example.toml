@@ -1,0 +1,43 @@
+name = "onrecord"
+pages_build_output_dir = "site"
+compatibility_date = "2025-09-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "onrecord"
+database_id = "<your D1 id>"
+
+[vars]
+SITE_LIVE = "1"                 # "0" serves a placeholder; full site via PREVIEW_KEY
+# PUBLIC_ORIGIN = "https://example.xyz"
+
+# token: holder tier, burns page, token payments
+# TOKEN_ADDRESS = ""
+# TOKEN_CHAIN = "elysium"
+# TOKEN_DECIMALS = "18"
+# TOKEN_FROM_BLOCK = ""
+# TOKEN_RPC = ""
+# TIER_MIN = ""                 # whole tokens needed for the holder tier
+
+# hourly digest anchor (contracts/OnrecordAnchor.sol)
+# ANCHOR_ADDRESS = ""
+# ANCHOR_CHAIN = "elysium"
+# ANCHOR_CHAIN_ID = ""
+# ANCHOR_RPC = ""
+# ANCHOR_FROM_BLOCK = ""
+
+# x402 paid calls
+# X402_PAY_TO = ""
+# X402_CHAIN = "elysium"
+# X402_PRICE_NATIVE = ""        # per call, in the native coin
+# X402_PRICE_TOKEN = ""         # per call, in the token
+# X402_TOKEN_DISCOUNT_BPS = ""
+# X402_MAX_AGE = "3600"
+# X402_FACILITATOR_URL = ""     # optional, enables the standard "exact" scheme
+# X402_EXACT_NETWORK = ""
+# X402_EXACT_ASSET = ""
+# X402_EXACT_AMOUNT = ""
+# X402_EXACT_NAME = ""
+# X402_EXACT_VERSION = ""
+
+# secrets (wrangler pages secret put): SIGN_SECRET, PREVIEW_KEY, ANCHOR_KEY (optional poster key)

@@ -163,4 +163,3 @@ export async function contractAge(chain, addr, hours = 72) {
   });
 }
 
-export function nativePriceHint() { return null; }

@@ -4,7 +4,7 @@ import { crosscheck } from './crosscheck.js';
 import { anchorStatus, anchorConfig } from './anchor.js';
 import { burns, burnsConfig } from './burns.js';
 import { x402Config, requirements } from './x402.js';
-import { loadSign, submitted, newNonce, tierCheck, checkAndRecord, brief, txOut } from './actions.js';
+import { loadSign, submitted, tierCheck, brief, txOut } from './actions.js';
 import { feed, getRecord, recordBody, digests, digestFor, stats, HOUR } from './db.js';
 import { CHAIN_LIST, SAFE, UserError, getChain } from './chains.js';
 import { openapi } from './openapi.js';
@@ -41,7 +41,6 @@ export async function handleApi(req, env, url, origin) {
   if (P && (p === '/risk_check' || p === '/risk')) return json(await callTool(env, origin, 'risk_check', body, 'api'));
   if (P && p === '/prepare') return json(await callTool(env, origin, 'prepare_tx', body, 'api'));
   if (P && p === '/agent_wallet_plan') return json(await callTool(env, origin, 'agent_wallet_plan', body, 'api'));
-  if (P && p === '/nonce') return json(await newNonce(env));
   if (P && p === '/tier') return json(await tierCheck(env, body));
   if (G && p === '/records') return json({ records: await feed(env, q) });
   if (G && p === '/stats') return json(await stats(env));
@@ -68,7 +67,7 @@ export function config(origin, env = {}) {
   return {
     version: VERSION,
     chains: CHAIN_LIST.map(c => ({ key: c.key, id: c.id, name: c.name, native: c.native, explorer: c.explorer, trace: c.trace.length > 0 })),
-    features: { mcp: true, rest: true, simulate: true, explain: true, risk_check: true, signing_links: true, agent_safe: true, onchain_agent_limits: true, gateway_policies: false, public_record: true, hourly_digest: true, chain_crosscheck: true, holder_tier: !!burnsConfig(env) && Number(env.TIER_MIN) > 0, onchain_anchor: !!anchorConfig(env), onchain_anchor_auto: !!(anchorConfig(env) && anchorConfig(env).key), x402_pay_per_call: !!x, token_payment_discount: !!(x && x.token), burn_page: !!burnsConfig(env), holder_fee_share: false, swaps: false, private_sends: false, copy_trading: false },
+    features: { mcp: true, rest: true, simulate: true, explain: true, risk_check: true, signing_links: true, agent_safe: true, onchain_agent_limits: true, public_record: true, hourly_digest: true, chain_crosscheck: true, holder_tier: !!burnsConfig(env) && Number(env.TIER_MIN) > 0, onchain_anchor: !!anchorConfig(env), onchain_anchor_auto: !!(anchorConfig(env) && anchorConfig(env).key), x402_pay_per_call: !!x, token_payment_discount: !!(x && x.token), burn_page: !!burnsConfig(env), holder_fee_share: false, swaps: false, private_sends: false, copy_trading: false },
     limits: { requests_per_minute: 60, holder_requests_per_minute: 300, signing_link_minutes: 30 },
     token: burnsConfig(env) ? { address: burnsConfig(env).token, chain: burnsConfig(env).chain.key, tier_min: Number(env.TIER_MIN) > 0 ? env.TIER_MIN : null } : null,
     safe: SAFE, mcp: origin + '/mcp',

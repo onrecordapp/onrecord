@@ -1,19 +1,13 @@
 import { encodeFunctionData, parseAbi, recoverMessageAddress, decodeAbiParameters } from 'viem';
-import { getChain, CHAINS, SAFE, UserError } from './chains.js';
+import { getChain, UserError } from './chains.js';
 import { rpc, rpcBatch, hexToBig, toHex, needAddress, needHex, isAddress } from './rpc.js';
 import { parseUnits, fmtUnits, hmac, randId, safeEq } from './util.js';
 import { riskCheck } from './risk.js';
 import { tokenMeta } from './meta.js';
 import { addRecord, payloadHash, getRecord } from './db.js';
 
-const SAFE_ABI = parseAbi([
-  'function setup(address[] owners, uint256 threshold, address to, bytes data, address fallbackHandler, address paymentToken, uint256 payment, address paymentReceiver)',
-  'function createProxyWithNonce(address singleton, bytes initializer, uint256 saltNonce) returns (address)',
-  'function getTransactionHash(address to, uint256 value, bytes data, uint8 operation, uint256 safeTxGas, uint256 baseGas, uint256 gasPrice, address gasToken, address refundReceiver, uint256 nonce) view returns (bytes32)',
-]);
 const ERC20_T = parseAbi(['function transfer(address to, uint256 amount)', 'function approve(address spender, uint256 amount)']);
 const SIGN_TTL = 30 * 60;
-const ZERO = '0x0000000000000000000000000000000000000000';
 
 // ---- build a tx from friendly args
 export async function buildTx(a) {
@@ -62,7 +56,7 @@ export async function prepare(env, origin, a, source = 'api') {
   const exp = Math.floor(Date.now() / 1000) + SIGN_TTL;
   const ph = await payloadHash(chain, tx);
   const token = `${id}.${exp}.${await mac(env, id, exp, chain.id, ph)}`;
-  await env.DB.prepare('INSERT INTO signs (id,exp,chain,tx,record_id,safe) VALUES (?,?,?,?,?,?)').bind(id, exp, chain.key, JSON.stringify(txOut(chain, tx)), r.record.id, null).run();
+  await env.DB.prepare('INSERT INTO signs (id,exp,chain,tx,record_id) VALUES (?,?,?,?,?)').bind(id, exp, chain.key, JSON.stringify(txOut(chain, tx)), r.record.id).run();
   out.sign_url = origin + '/sign/' + token;
   out.expires_at = exp;
   out.note = 'Open the link, review the fresh simulation and sign in your own wallet. The link expires in 30 minutes.';
@@ -134,7 +128,7 @@ export async function newNonce(env, ttl = 900) {
 }
 async function useNonce(env, n) {
   const r = await env.DB.prepare('UPDATE nonces SET used = 1 WHERE n = ? AND used = 0 AND exp > ? RETURNING n').bind(String(n), Math.floor(Date.now() / 1000)).first();
-  if (!r) throw new UserError('nonce is unknown, used or expired. Get a new one from /api/v1/nonce');
+  if (!r) throw new UserError('nonce is unknown, used or expired. Request a new signature message');
 }
 
 // ---- gasless holder check (inactive until the token address is configured)

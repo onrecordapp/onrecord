@@ -38,9 +38,7 @@ s = await t('allowance_transfer', { chain: 'elysium', safe, agent: stranger.addr
 ok('non-delegate -> block', s.d?.verdict === 'block' && !s.d.tx, s.d?.reason);
 ok('dest received exactly 0.06', formatEther(await pub.getBalance({ address: dest })) === '0.06');
 // token allowance on the same Safe
-await test.impersonateAccount({ address: '0xa6a35c98e06378e754426b6e2ab57cd7a129934a' }); await test.setBalance({ address: '0xa6a35c98e06378e754426b6e2ab57cd7a129934a', value: parseEther('1') });
-const wh = createWalletClient({ account: '0xa6a35c98e06378e754426b6e2ab57cd7a129934a', chain, transport: http(RPC) });
-await pub.waitForTransactionReceipt({ hash: await wh.sendTransaction({ to: TOKEN, data: encodeFunctionData({ abi: parseAbi(['function transfer(address,uint256)']), functionName: 'transfer', args: [safe, parseEther('500')] }) }) });
+await test.request({ method: 'anvil_dealERC20', params: [safe, TOKEN, '0x' + parseEther('500').toString(16)] });
 p = await t('agent_wallet_plan', { chain: 'elysium', owner: owner.address, agent: agent.address, limit: '100', token: TOKEN, safe });
 ok('token plan on configured Safe (module already on)', p.d?.module_enabled === true && p.d.tx.steps === 2, p.err);
 ok('owner sends token configure', await send(owner, p.d.tx) === 'success');

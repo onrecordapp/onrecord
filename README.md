@@ -65,13 +65,13 @@ curl -s https://onrecordapp.xyz/mcp -H 'content-type: application/json' \
 - Simulation is a snapshot of the latest block; state can change before the transaction lands.
 - No call traces on Elysium yet, so asset changes there come from decoding only.
 - A `pass` is not a guarantee.
-- 60 requests per minute per IP.
-- Not built: swaps, private sends, on-chain cap module, fee sharing with holders.
+- 60 requests per minute per IP (300 for token holders); above that, paid calls when x402 is on.
+- Not built: swaps, private sends, fee sharing with holders.
 - On-chain digest anchor: contract in `contracts/`, active once `ANCHOR_ADDRESS` is set. Pay-per-call: active once `X402_PAY_TO` is set. Burns and holder tier: active once `TOKEN_ADDRESS` is set.
 
 ## Stack
 
-Cloudflare Pages with an advanced-mode worker (`src/`, bundled with esbuild), D1 for records, digests, signing links and rate limits, public RPCs with fallback, static pages in `pages/` rendered by `tools/site.py`.
+Cloudflare Pages with an advanced-mode worker (`src/`, bundled with esbuild), D1 for records, digests, signing links, rate limits and paid-call credits, public RPCs with fallback, static pages in `pages/` rendered by `tools/site.py`.
 
 ```bash
 npm install
@@ -79,9 +79,11 @@ python3 tools/site.py      # render pages into site/
 node tools/build.mjs       # bundle src/ into site/_worker.js
 npx wrangler pages dev site
 node test/run.mjs http://localhost:8788
+node test/allowance.mjs          # AllowanceModule flow on a local fork (needs anvil)
+(cd contracts && forge test)
 ```
 
-Needs a D1 binding `DB` (schema in `schema.sql`) and a secret `SIGN_SECRET`.
+Needs a D1 binding `DB` (schema in `schema.sql`, upgrades in `migrations/`) and a secret `SIGN_SECRET`. Optional settings (anchor, x402, token) are listed in `wrangler.example.toml`.
 
 ## License
 

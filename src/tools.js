@@ -1,7 +1,7 @@
 import { crosscheck } from './crosscheck.js';
 import { getChain, CHAIN_LIST, SAFE, UserError } from './chains.js';
-import { rpc, rpcBatch, hexToBig, needAddress, isAddress } from './rpc.js';
-import { fmtUnits, clean } from './util.js';
+import { rpc, rpcBatch, hexToBig, needAddress } from './rpc.js';
+import { fmtUnits } from './util.js';
 import { tokenMeta } from './meta.js';
 import { simulate } from './sim.js';
 import { explain } from './explain.js';
