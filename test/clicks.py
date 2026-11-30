@@ -68,7 +68,7 @@ async def main():
         ok('record filter chain', ct and all('elysium' in c.lower() for c in ct), len(ct))
         await pg.click('#vtabs [data-v=all]'); await pg.select_option('#f-chain', 'all'); await pg.wait_for_timeout(2000)
         dg = await txt(pg, '#digests'); ok('digests shown', len(dg) > 20, dg[:100])
-        ac = await pg.locator('#digests tr td:nth-child(5)').all_text_contents(); ok('digests on-chain column', ac and all(a.strip() for a in ac), ac[:3])
+        ac = await pg.locator('#digests tr td:nth-child(3)').all_text_contents(); ok('digests column (off-chain)', ac and all(a.strip() for a in ac), ac[:3])
         await pg.locator('#feed tr >> nth=0').click(); await pg.wait_for_timeout(2500)
         ok('record detail', '/record/r_' in pg.url and not await pg.locator('#rec-one').is_hidden(), pg.url)
         await pg.click('#one-verify'); await pg.wait_for_timeout(4000)
